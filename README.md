@@ -78,7 +78,7 @@ an **AI-powered clinical assistant** providing on-demand prediction summaries, c
 
 ### Key Features
 
-- **Multi-Model Ensemble Prediction**: Adaptive ensemble combining MobileNetV2, DenseNet121, and an EfficientNetV2B0+ResNet50 feature fusion model (up to 99.99% benchmark accuracy), with confidence calibration and model agreement scoring.
+- **Multi-Model Ensemble Prediction**: Adaptive ensemble combining MobileNetV2, DenseNet121, and an EfficientNetV2B0+ResNet50 feature fusion model (99.97% accuracy on the LC25000 benchmark as reported in our IEEE ICCIT 2025 paper; a research result, not clinical performance), with confidence calibration and model agreement scoring.
 - **AI Clinical Summary**: On-demand, concise AI-generated explanations of histopathology findings directly inside prediction details, persisted and cached in PostgreSQL.
 - **Context-Aware Prediction Chat**: Interactive multi-turn chat anchored to an individual prediction, explaining model consensus, class probabilities, and histopathological nuances.
 - **RAG Knowledge Assistant**: Retrieval-Augmented Generation using Google Gemini embeddings (`gemini-embedding-2`) and PostgreSQL `pgvector` cosine similarity search over a curated oncology knowledge base (covering colon/lung cancer, cellular morphology, H&E staining, and platform architecture).
