@@ -5,8 +5,6 @@ is attempted, so invalid input is rejected with a clear, descriptive error
 before any model resources are touched.
 """
 
-from io import BytesIO
-
 from PIL import Image, UnidentifiedImageError
 
 from app.constants.app import SUPPORTED_IMAGE_FORMATS
@@ -19,6 +17,7 @@ from app.ml.prediction.exceptions import (
     ImageTooLargeError,
     UnsupportedImageFormatError,
 )
+from app.utils.images import open_supported_image
 
 logger = get_logger(__name__)
 
@@ -66,7 +65,7 @@ class ImageValidator:
             CorruptedImageError: If the bytes cannot be decoded or fail integrity checks.
         """
         try:
-            with Image.open(BytesIO(image_bytes)) as probe:
+            with open_supported_image(image_bytes) as probe:
                 image_format = probe.format
                 probe.verify()
             return image_format
@@ -77,7 +76,7 @@ class ImageValidator:
     def _reopen(self, image_bytes: bytes) -> Image.Image:
         """Re-open a fresh, usable image instance after `verify()` invalidated the prior one."""
         try:
-            return Image.open(BytesIO(image_bytes))
+            return open_supported_image(image_bytes)
         except (UnidentifiedImageError, OSError) as exc:
             raise CorruptedImageError() from exc
 
