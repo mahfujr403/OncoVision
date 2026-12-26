@@ -51,6 +51,7 @@ jobs:
           cache: 'pip'
           cache-dependency-path: |
             backend/requirements.txt
+            backend/constraints.txt
             backend/requirements-dev.txt
 
       - name: Install dependencies
@@ -103,7 +104,7 @@ jobs:
           GOOGLE_API_KEY: ci-mock-gemini-key
           GEMINI_API_KEY: ci-mock-gemini-key
         run: |
-          pytest tests/ -v
+          pytest tests/ -v -rs
 
   frontend-ci:
     name: Frontend CI (React / Vite)
@@ -117,10 +118,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
           cache-dependency-path: Frontend/package-lock.json
 
@@ -129,6 +130,9 @@ jobs:
 
       - name: Type check (TypeScript)
         run: npx tsc --noEmit
+
+      - name: Run Frontend Tests
+        run: npm test
 
       - name: Build Frontend
         run: npm run build

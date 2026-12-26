@@ -10,9 +10,6 @@ The fakes deliberately do NOT implement `get_model()` or
 `get_loaded_models()` (the methods that return live TensorFlow instances
 on the real `AIRuntimeManager`) so that any accidental call to them from
 `RuntimeAdapter` fails loudly instead of silently leaking model objects.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/services/test_runtime_adapter.py
 """
 
 import asyncio
@@ -118,7 +115,7 @@ def check(name: str, condition: bool) -> bool:
     return condition
 
 
-async def main() -> None:
+async def run_every_case() -> None:
     results: list[bool] = []
     registry = make_registry()
 
@@ -236,14 +233,8 @@ async def main() -> None:
         and unavailable_adapter.get_manifest_version() == "test-manifest-v1",
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
+    assert all(results), "The captured output names the failed cases"
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def test_every_case() -> None:
+    asyncio.run(run_every_case())

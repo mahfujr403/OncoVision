@@ -12,9 +12,6 @@ Uses the real `PredictionResultCollector` (Phase 4.6.5, ADR-022) to build
 input contract `EnsembleEngine` receives in production, following the
 same fixture-construction convention already used in
 `tests/services/test_prediction_service.py`.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/ml/ensemble/test_ensemble_integration.py
 """
 
 import json
@@ -116,7 +113,7 @@ def run_case(name, fn, expect_exception=None) -> bool:
         return False
 
 
-def main() -> None:
+def test_every_case() -> None:
     results: list[bool] = []
     engine = EnsembleEngine()
 
@@ -253,14 +250,4 @@ def main() -> None:
         and not hasattr(single_result, "agreement"),
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
-
-
-if __name__ == "__main__":
-    main()
+    assert all(results), "The captured output names the failed cases"
