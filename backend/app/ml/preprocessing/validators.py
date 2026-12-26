@@ -17,12 +17,11 @@ minimal readability check and returns a fresh, usable `PIL.Image.Image`.
 It performs no resizing, normalization, or inference of any kind.
 """
 
-from io import BytesIO
-
 from PIL import Image, UnidentifiedImageError
 
 from app.core.logging import get_logger
 from app.ml.preprocessing.exceptions import UnreadableImageError
+from app.utils.images import open_supported_image
 
 logger = get_logger(__name__)
 
@@ -45,7 +44,7 @@ class PreprocessingReadabilityValidator:
             UnreadableImageError: If the bytes cannot be decoded or loaded.
         """
         try:
-            image = Image.open(BytesIO(image_bytes))
+            image = open_supported_image(image_bytes)
             image.load()
         except (UnidentifiedImageError, OSError, ValueError) as exc:
             logger.warning("Preprocessing rejected unreadable image data: %s", exc)
