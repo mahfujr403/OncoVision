@@ -21,6 +21,21 @@ jobs:
     name: Backend CI (FastAPI)
     runs-on: ubuntu-latest
 
+    # Used only by tests/integration, which erases it.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: oncovision_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     defaults:
       run:
         working-directory: backend
@@ -84,6 +99,7 @@ jobs:
           APP_ENV: development
           JWT_SECRET_KEY: ci-test-secret-key-for-github-actions
           DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/oncovision
+          TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/oncovision_test
           GOOGLE_API_KEY: ci-mock-gemini-key
           GEMINI_API_KEY: ci-mock-gemini-key
         run: |
