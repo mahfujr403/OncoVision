@@ -22,7 +22,7 @@ from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.utils.response import success_response
 
-DESCRIPTION = "Enterprise AI Medical Platform Backend"
+DESCRIPTION = "Backend of OncoVision, a research prototype for histopathology image classification"
 
 TAGS_METADATA = [
     {"name": "System", "description": "Application and runtime system information."},

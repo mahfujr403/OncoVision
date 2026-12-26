@@ -21,12 +21,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import RequestRefusedError
 from app.core.settings import get_settings
 from app.llm.client import get_gemini_client
-from app.llm.prompts import (
-    KNOWLEDGE_CHAT_SYSTEM_PROMPT,
-    KNOWLEDGE_CHAT_USER_PROMPT_TEMPLATE,
-    PREDICTION_CHAT_SYSTEM_PROMPT,
-    PREDICTION_CHAT_USER_PROMPT_TEMPLATE,
-)
 from app.history.summary import PredictionHistorySummary
 from app.models.chat_message import ChatMessage
 from app.models.prediction_history import PredictionHistoryRecord
