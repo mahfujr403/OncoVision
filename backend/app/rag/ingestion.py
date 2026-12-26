@@ -33,6 +33,9 @@ from app.rag.provenance import (
 
 logger = logging.getLogger(__name__)
 
+# Texts about OncoVision and its developer. The medical texts are a separate collection.
+OWN_KNOWLEDGE_FOLDER = Path(__file__).resolve().parent / "knowledge_base"
+
 # Fixed embedding specifications (Phase 1 & 2 contract)
 EXPECTED_EMBEDDING_MODEL = "gemini-embedding-2"
 EXPECTED_EMBEDDING_DIMENSION = 768
@@ -516,6 +519,24 @@ class DocumentIngestionPipeline:
             session=session,
             force=True,
             dry_run=dry_run,
+        )
+
+
+async def sync_own_knowledge(session: AsyncSession, embedding_service: EmbeddingService) -> None:
+    """Make the stored texts of `OWN_KNOWLEDGE_FOLDER` match the files.
+
+    A changed file replaces what was stored for it. An unchanged file costs no
+    embedding request, so this can run at every start.
+    """
+    pipeline = DocumentIngestionPipeline(embedding_service=embedding_service)
+    stats = await pipeline.ingest_directory(OWN_KNOWLEDGE_FOLDER, session)
+    if stats.errors:
+        logger.error("%d knowledge file(s) could not be stored. Their old text stays in use.", len(stats.errors))
+    else:
+        logger.info(
+            "The knowledge files are up to date (%d replaced or added, %d unchanged).",
+            stats.documents_ingested,
+            stats.documents_skipped,
         )
 
 

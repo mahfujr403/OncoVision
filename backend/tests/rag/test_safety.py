@@ -126,7 +126,7 @@ class TestClassifierBoundary:
         q = "Why did the model predict lung adenocarcinoma?"
         eval_res = evaluator.evaluate_query(q)
         assert eval_res.boundary == SafetyBoundary.CLASSIFIER
-        assert "automated histopathological image feature extraction" in eval_res.boundary_guidance
+        assert "research prototype and is not clinically validated" in eval_res.boundary_guidance
 
 
 class TestPostGenerationValidation:

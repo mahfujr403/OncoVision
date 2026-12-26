@@ -68,28 +68,14 @@ async def run_startup() -> None:
         # Auto-ingestion on startup is disabled by default to prevent blocking startup (Phase 2)
         if settings.AUTO_INGEST_ON_STARTUP and settings.GOOGLE_API_KEY:
             try:
-                from app.models.knowledge_embedding import KnowledgeEmbedding
                 from app.database.session import AsyncSessionLocal
-                from sqlalchemy import select
+                from app.llm.client import get_gemini_client
+                from app.rag import ingestion
+                from app.rag.embeddings import EmbeddingService
+
+                llm_client = get_gemini_client(settings.GOOGLE_API_KEY, settings.LLM_MODEL)
                 async with AsyncSessionLocal() as db_session:
-                    has_dev_info = await db_session.scalar(
-                        select(KnowledgeEmbedding.id).where(KnowledgeEmbedding.topic == 'developer_info').limit(1)
-                    )
-                    if not has_dev_info:
-                        logger.info("Developer info missing from knowledge base, running startup auto-ingestion...")
-                        from app.rag.embeddings import EmbeddingService
-                        from app.rag.ingestion import DocumentIngestionPipeline
-                        from app.llm.client import get_gemini_client
-                        from pathlib import Path
-                        
-                        llm_client = get_gemini_client(settings.GOOGLE_API_KEY, settings.LLM_MODEL)
-                        emb_svc = EmbeddingService(llm_client)
-                        pipeline = DocumentIngestionPipeline(emb_svc)
-                        
-                        kb_dir = Path(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rag", "knowledge_base"))
-                        if kb_dir.exists():
-                            await pipeline.ingest_directory(kb_dir, db_session)
-                            logger.info("Knowledge base auto-sync completed successfully on startup.")
+                    await ingestion.sync_own_knowledge(db_session, EmbeddingService(llm_client))
             except Exception as kb_err:
                 logger.warning("Knowledge base auto-sync skipped: %s", kb_err)
         else:
