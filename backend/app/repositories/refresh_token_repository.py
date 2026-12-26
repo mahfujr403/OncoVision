@@ -6,6 +6,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.refresh_token import RefreshToken
+from app.models.user import User
 
 
 class RefreshTokenRepository:
@@ -27,6 +28,16 @@ class RefreshTokenRepository:
             select(RefreshToken).where(RefreshToken.token_hash == token_hash)
         )
         return result.scalar_one_or_none()
+
+    async def list_sign_in_addresses(self, email: str) -> set[str]:
+        """Return every address from which the account with `email` has signed in."""
+        result = await self._session.execute(
+            select(RefreshToken.ip_address)
+            .join(User, User.id == RefreshToken.user_id)
+            .where(User.email == email, RefreshToken.ip_address.is_not(None))
+            .distinct()
+        )
+        return set(result.scalars())
 
     async def revoke(self, refresh_token: RefreshToken) -> None:
         """Mark a single refresh token as revoked."""

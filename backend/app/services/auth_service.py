@@ -25,6 +25,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.auth import RegisterRequest
 from app.services.jwt_service import JWTService, TokenType
 from app.services.password_service import PasswordService
+from app.utils.client_address import address_group
 from app.utils.security import hash_token
 
 
@@ -93,6 +94,12 @@ class AuthService:
         )
         await self._session.commit()
         return user, access_token, refresh_token
+
+    async def has_signed_in_from(self, email: str, ip_address: str) -> bool:
+        """Whether this account has signed in from `ip_address` or its network before."""
+        used = await self._refresh_tokens.list_sign_in_addresses(email)
+        group = address_group(ip_address)
+        return group is not None and group in {address_group(address) for address in used}
 
     async def refresh(self, refresh_token: str) -> tuple[str, str]:
         """Exchange a valid, unrevoked refresh token for a new token pair.
