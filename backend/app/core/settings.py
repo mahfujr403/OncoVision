@@ -149,6 +149,11 @@ class Settings(BaseSettings):
     # Authentication rate limiting configuration (Phase 6.1-D, FINDING-05)
     AUTH_LOGIN_RATE_LIMIT_MAX_REQUESTS: int = 5
     AUTH_LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 60
+    # Per account, from all addresses together.
+    AUTH_LOGIN_ACCOUNT_RATE_LIMIT_MAX_REQUESTS: int = 20
+    AUTH_LOGIN_ACCOUNT_RATE_LIMIT_WINDOW_SECONDS: int = 900
+    # Render sets this to "true" by itself. See `app/utils/client_address.py`.
+    RENDER: bool = False
     AUTH_REGISTER_RATE_LIMIT_MAX_REQUESTS: int = 3
     AUTH_REGISTER_RATE_LIMIT_WINDOW_SECONDS: int = 3600
 
