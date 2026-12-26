@@ -67,7 +67,7 @@ class EnsembleUnavailableError(PredictionPipelineError):
 
     def __init__(
         self,
-        message: str = "The Adaptive Ensemble Engine could not produce a prediction result.",
+        message: str = "The models could not produce a prediction result.",
     ) -> None:
         super().__init__(message=message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 

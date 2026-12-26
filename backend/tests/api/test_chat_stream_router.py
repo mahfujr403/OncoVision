@@ -393,7 +393,7 @@ class TestPredictionChatStream:
             id=pred_id,
             user_id=current_user.id,
             predicted_class="lung_adenocarcinoma",
-            confidence=0.99,
+            confidence=99.0,
             agreement_ratio=1.0,
         )
 
@@ -507,7 +507,7 @@ class TestPredictionChatStream:
             id=pred_id,
             user_id=current_user.id,
             predicted_class="colon_adenocarcinoma",
-            confidence=0.965,
+            confidence=96.5,
             agreement_ratio=0.80,
         )
 
@@ -540,7 +540,7 @@ class TestPredictionChatStream:
         summary_passed = kwargs.get("prediction_summary")
         assert summary_passed is not None
         assert summary_passed.predicted_class == "colon_adenocarcinoma"
-        assert summary_passed.confidence == 0.965
+        assert summary_passed.confidence == 96.5
         assert summary_passed.agreement_ratio == 0.80
 
         # Ensure summary model is frozen (cannot be mutated)

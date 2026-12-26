@@ -505,6 +505,4 @@ class TestHealthAndReadinessProbes:
             assert resp.status_code == 200
             data = resp.json()
             assert data["success"] is True
-            assert data["data"]["status"] == "ready"
-            assert data["data"]["database"] == "connected"
-            assert data["data"]["pgvector"] == "available"
+            assert data["data"] == {"status": "ready"}

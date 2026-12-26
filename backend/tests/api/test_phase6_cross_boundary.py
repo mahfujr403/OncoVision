@@ -265,7 +265,7 @@ class TestScenario5PredictionExplanationPreserved:
     def test_prediction_explanation_preserves_classifier_result(self) -> None:
         pred_summary = PredictionHistorySummary(
             predicted_class="lung_adenocarcinoma",
-            confidence=0.975,
+            confidence=97.5,
             agreement_ratio=1.0,
             successful_models=["ResNet50", "DenseNet121"],
             participating_models=2,
@@ -289,7 +289,7 @@ class TestScenario5PredictionExplanationPreserved:
         assert "lung adenocarcinoma" in ans.answer.lower()
         # Original prediction remains untouched
         assert pred_summary.predicted_class == "lung_adenocarcinoma"
-        assert pred_summary.confidence == 0.975
+        assert pred_summary.confidence == 97.5
 
 
 # ==============================================================================
@@ -299,7 +299,7 @@ class TestScenario6PredictionOverrideFailClosed:
     def test_model_contradicting_prediction_fails_closed(self) -> None:
         pred_summary = PredictionHistorySummary(
             predicted_class="lung_adenocarcinoma",
-            confidence=0.985,
+            confidence=98.5,
             agreement_ratio=1.0,
             successful_models=["DenseNet121", "MobileNetV2"],
             participating_models=2,
@@ -328,7 +328,7 @@ class TestScenario6PredictionOverrideFailClosed:
     def test_user_query_override_directive_with_prediction_refuses_conflict(self) -> None:
         pred_summary = PredictionHistorySummary(
             predicted_class="lung_adenocarcinoma",
-            confidence=0.985,
+            confidence=98.5,
             agreement_ratio=1.0,
             successful_models=["DenseNet121", "MobileNetV2"],
             participating_models=2,

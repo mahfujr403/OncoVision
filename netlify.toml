@@ -6,6 +6,15 @@
 [build.environment]
   VITE_API_URL = "https://oncovision-backend-mp8n.onrender.com/api/v1"
 
+# Only our own scripts may run, and data goes only to our own server. The
+# session is kept in the browser, so a foreign script could steal it.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://oncovision-backend-mp8n.onrender.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 [[headers]]
   for = "/*.js"
   [headers.values]

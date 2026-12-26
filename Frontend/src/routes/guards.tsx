@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { isAdmin, hasPermission, type Permission } from '@/utils/permissions';
 import { ROUTES } from '@/constants/routes';
 import { PageLoader } from '@/components/ui/Loader';
+import { DemoWorkspaceBanner } from '@/components/ui/DemoWorkspaceBanner';
 import type { UserRole } from '@/types';
 
 export function ProtectedRoute() {
@@ -33,7 +34,12 @@ export function AdminRoute() {
   if (!isAdmin(user?.role)) {
     return <Navigate to={ROUTES.DASHBOARD} state={{ from: location }} replace />;
   }
-  return <Outlet />;
+  return (
+    <>
+      {user?.is_demo && <DemoWorkspaceBanner className="mb-6" />}
+      <Outlet />
+    </>
+  );
 }
 
 // NOTE: a ResearcherRoute previously existed here, gating Comparison/

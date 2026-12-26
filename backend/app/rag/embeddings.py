@@ -31,11 +31,12 @@ class EmbeddingService:
         """Generate embeddings for a batch of texts.
 
         Uses the GeminiClient.embed() method which calls the Gemini
-        embedding API in a single batch request.
+        embedding API in a single batch request. The texts are stored, and
+        vectors of different models cannot be compared, so no other model is used.
         """
         if not texts:
             return []
-        embeddings = await self.llm_client.embed(texts)
+        embeddings = await self.llm_client.embed(texts, fallback=False)
         return [emb[:768] for emb in embeddings]
 
     async def get_embedding(self, text: str) -> List[float]:

@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 
 const PATHOLOGY_SUGGESTIONS = [
   'What are the key histopathological characteristics of lung adenocarcinoma?',
-  'How does multi-model ensemble consensus operate on H&E slide images?',
-  'What morphological features distinguish colon adenocarcinoma from benign tissue?',
+  'How does benign colon tissue differ from colon adenocarcinoma?',
+  'What does model agreement mean?',
   'কোলন ও ফুসফুসের ক্যান্সারের প্রাথমিক হিস্টোপ্যাথলজিক্যাল লক্ষণ কি?',
 ];
 
@@ -200,7 +200,7 @@ export default function AIChatPage() {
         toast.info('Generation cancelled.');
       } else {
         const errText =
-          error?.message || 'The clinical knowledge assistant encountered an error. Please retry.';
+          error?.message || 'The assistant met an error. Please retry.';
         toast.error(errText);
       }
     } finally {
@@ -221,7 +221,7 @@ export default function AIChatPage() {
         currentStatus={currentStatus}
         onStop={handleStop}
         title="Medical Knowledge & Evidence Assistant"
-        subtitle="Explore peer-reviewed pathology concepts, tissue classifications, and ensemble methodology"
+        subtitle="Ask about pathology, tissue classes and how the models are combined"
         language={language}
         onLanguageChange={setLanguage}
         suggestions={PATHOLOGY_SUGGESTIONS}

@@ -108,7 +108,7 @@ export default function AdminHistoryPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle
           title="Prediction Evaluation Archive"
-          description="Administrative record of histopathology inference requests, model findings, and operational pipeline telemetry."
+          description="All predictions, with their results and model details."
         />
         <div className="flex items-center gap-2">
           {data && (

@@ -1,47 +1,52 @@
-# OncoVision AI Platform Overview & Project Scope
-
-## Creator and Lead Developer
-OncoVision AI was designed, architected, and developed by **Md. Mahfujur Rahman**, a Machine Learning Engineer and AI Researcher specializing in biomedical computer vision and deep learning. 
-- **Developer Profile:** Md. Mahfujur Rahman, Machine Learning Engineer and AI Researcher.
-- **Primary Research Base:** The core classification models are based on Md. Mahfujur Rahman's peer-reviewed IEEE ICCIT 2025 research titled *"Polyarchitectural Deep Ensemble with Multimodal Feature Fusion for Histopathological Stratification of Colon and Lung Cancer"* (DOI: 10.1109/ICCIT68739.2025.11491066).
+# About OncoVision AI
 
 ## What is OncoVision AI?
-OncoVision AI is an enterprise-oriented, AI-assisted clinical decision support system (CDSS) specifically built for digital pathology and cancer histopathology diagnostics. By combining polyarchitectural convolutional neural networks (CNNs), deep feature fusion, and generative retrieval-augmented generation (RAG), OncoVision analyzes microscopic biopsy tissue images to deliver rapid, reliable second opinions to pathologists and oncologists.
+OncoVision AI is a research prototype that classifies lung and colon histopathology images. It also has an assistant that answers questions from a collection of medical texts.
 
-## Project Scope and Objectives
-1. **Reduce Diagnostic Turnaround Time:** Traditional histopathological examination of stained tissue biopsies is labor-intensive and time-consuming. OncoVision processes image patches in real-time, providing immediate classifications to accelerate clinical workflows.
-2. **Mitigate Inter-Observer Variability:** Pathological interpretations can vary between practitioners, especially for borderline or poorly differentiated carcinomas. OncoVision provides an objective consensus prediction backed by multi-model agreement scoring.
-3. **Prioritize Critical & Malignant Cases:** Automated triage flags malignant samples (adenocarcinomas and squamous cell carcinomas) for urgent human review, ensuring patients receive timely interventions.
-4. **Interactive Pathological Intelligence (RAG):** Beyond raw numeric probabilities, OncoVision integrates an interactive clinical AI assistant powered by pgvector RAG and Google Gemini Flash, enabling clinicians to query histopathological findings, tumor biology, and literature evidence directly within the dashboard.
-5. **Clinical Auditability and Reporting:** The platform maintains complete audit trails of all prediction runs, supports customized PDF diagnostic report generation, and facilitates multi-center data exports.
+It is not clinically validated and has no regulatory approval. It must not be used for diagnosis or treatment decisions. A qualified pathologist has to examine the tissue.
 
-## Deep Learning Architecture: The Polyarchitectural Ensemble
-To achieve industry-leading reliability and generalizability, OncoVision does not depend on a single model. Instead, it utilizes an adaptive ensemble combining three distinct deep learning architectures optimized via TensorFlow Lite:
+## Who developed it?
+OncoVision AI was designed and developed by Md. Mahfujur Rahman, a Machine Learning Engineer.
 
-1. **MobileNetV2 (Accuracy: 99.92%):** A lightweight, inverted residual CNN architecture optimized for fast inference and low memory footprint, providing rapid baseline feature extraction.
-2. **DenseNet121 (Accuracy: 99.44%):** Utilizes dense iterative layer connections that preserve feature maps across deep layers, excelling at capturing subtle morphological transitions in cellular chromatin and glandular structures.
-3. **EfficientNetV2B0 + ResNet50 Feature Fusion (Accuracy: 99.97%):** The premier flagship model that fuses compound-scaled feature extractors with deep residual representations. This feature fusion architecture achieves near-flawless discrimination between malignant and benign tissues.
-4. **Weighted Consensus Engine (Overall Ensemble Accuracy: up to 99.99%):** The ensemble aggregates independent predictions through confidence weighting, yielding a unified consensus score.
+It builds on his peer-reviewed conference paper "Polyarchitectural Deep Ensemble with Multimodal Feature Fusion for Histopathological Stratification of Colon and Lung Cancer" (IEEE ICCIT 2025, DOI: 10.1109/ICCIT68739.2025.11491066).
 
-## Target Classification Classes
-OncoVision currently specializes in high-incidence pulmonary and colorectal histopathology, categorizing Hematoxylin & Eosin (H&E) stained tissue images into 5 clinical classes:
-- **Lung Adenocarcinoma:** Malignant glandular epithelial neoplasm of the lung.
-- **Lung Squamous Cell Carcinoma:** Malignant epithelial tumor of bronchial origin showing keratinization or intercellular bridges.
-- **Lung Benign Tissue:** Healthy non-neoplastic pulmonary parenchyma and alveoli.
-- **Colon Adenocarcinoma:** Malignant mucosal glandular tumor of the large intestine.
-- **Colon Benign Tissue:** Normal colonic mucosa with preserved crypt architecture and goblet cells.
+## What can it do?
+- Classify an uploaded image of H&E stained tissue into one of five classes.
+- Show the confidence score and how far the models agree.
+- Keep a history of earlier predictions and export reports as PDF or CSV.
+- Answer questions about histopathology, with the sources it used.
 
-## Confidence and Agreement Metrics
-Every diagnostic inference produces two transparent clinical metrics:
-- **Confidence Score (%):** The probabilistic certainty assigned by the weighted ensemble algorithm.
-- **Model Agreement Score (%):** The proportion of independent models in the ensemble that reached the exact same classification (e.g., 3/3 = 100% full consensus).
+## Which classes does it know?
+- Lung adenocarcinoma
+- Lung squamous cell carcinoma
+- Benign lung tissue
+- Colon adenocarcinoma
+- Benign colonic tissue
 
-## Technical Architecture & Ecosystem
-- **Backend:** FastAPI (Python 3.10), SQLAlchemy 2.0 asyncpg, PostgreSQL with pgvector extension, TensorFlow Lite runtime.
-- **RAG Knowledge Base:** Normalized 768-dimensional vector embeddings powered by Google Gemini Embedding 2 and Gemini 3.5 Flash Lite for sub-2-second clinical queries.
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Lucide icons, Framer Motion animations.
-- **Infrastructure:** Containerized via Docker, hosted on Render and Netlify with automated CI/CD and Alembic database migrations.
+It knows no other tissue or disease.
 
-## Clinical Assistive Scope & Ethical Guardrails
-**IMPORTANT:** OncoVision AI is an assistive Clinical Decision Support System (CDSS) and research platform. It is designed to augment and empower board-certified pathologists, not replace licensed medical judgment. All automated findings must be clinically correlated with patient history and full microscopic slide examination.
+## Which models does it use?
+A weighted ensemble combines three TensorFlow Lite models:
+- MobileNetV2
+- DenseNet121
+- A feature-fusion model of EfficientNetV2B0 and ResNet50
 
+The public demo can run with fewer than three models. Each result lists the models that took part.
+
+## What do the scores mean?
+- **Confidence:** the score of the ensemble for the predicted class. It is not the chance that a patient has the disease, and a high score can still be wrong.
+- **Agreement:** the share of the participating models that chose the same class.
+
+## How accurate is it?
+No accuracy figure is given for OncoVision AI, because it has not been tested on an independent dataset.
+
+## What are its limits?
+- It was built for the five classes of the LC25000 dataset.
+- It does not reliably reject images that are not tissue.
+- The assistant sees only the result of the classifier, not the image.
+
+## How is it built?
+- **Backend:** FastAPI, SQLAlchemy, PostgreSQL with pgvector, TensorFlow Lite
+- **Assistant:** retrieval-augmented generation with Google Gemini
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Hosting:** Docker, Render and Netlify

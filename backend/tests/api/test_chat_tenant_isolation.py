@@ -32,6 +32,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.exceptions import RequestRefusedError
 from app.database.session import get_db
 from app.dependencies.auth import get_current_active_user
 from app.main import app
@@ -228,7 +229,7 @@ class TestChatServiceTenantIsolation:
                 id=pred_id,
                 user_id=user_b.id,
                 predicted_class="lung_aca",
-                confidence=0.95,
+                confidence=95.0,
                 agreement_ratio=1.0,
                 summary=None,
             )
@@ -271,7 +272,7 @@ class TestChatServiceTenantIsolation:
                 id=pred_2,
                 user_id=user_a.id,
                 predicted_class="lung_scc",
-                confidence=0.88,
+                confidence=88.0,
                 agreement_ratio=1.0,
                 summary=None,
             )
@@ -331,7 +332,7 @@ class TestChatAPITenantIsolation:
         user_b = _create_user("User B")
         conv_a_id = uuid.uuid4()
 
-        mock_know_chat.side_effect = ValueError("Conversation not found or access denied.")
+        mock_know_chat.side_effect = RequestRefusedError("Conversation not found or access denied.")
 
         app.dependency_overrides[get_current_active_user] = lambda: user_b
         app.dependency_overrides[get_db] = lambda: AsyncMock()
@@ -411,7 +412,7 @@ class TestChatAPITenantIsolation:
         pred_id = uuid.uuid4()
         conv_a_id = uuid.uuid4()
 
-        mock_pred_chat.side_effect = ValueError("Conversation not found or access denied.")
+        mock_pred_chat.side_effect = RequestRefusedError("Conversation not found or access denied.")
 
         app.dependency_overrides[get_current_active_user] = lambda: user_b
         app.dependency_overrides[get_db] = lambda: AsyncMock()

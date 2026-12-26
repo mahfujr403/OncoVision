@@ -240,7 +240,7 @@ class TestPredictionContextAndImmutability:
     ):
         summary = PredictionHistorySummary(
             predicted_class="lung_adenocarcinoma",
-            confidence=0.985,
+            confidence=98.5,
             agreement_ratio=1.0,
             successful_models=["DenseNet121", "MobileNetV2", "FeatureFusion"],
             participating_models=3,
@@ -269,7 +269,7 @@ class TestPredictionContextAndImmutability:
 
         # Verify summary attributes remain strictly intact (frozen / immutable)
         assert summary.predicted_class == "lung_adenocarcinoma"
-        assert summary.confidence == 0.985
+        assert summary.confidence == 98.5
         assert summary.agreement_ratio == 1.0
 
 

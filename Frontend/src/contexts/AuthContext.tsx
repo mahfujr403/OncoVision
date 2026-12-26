@@ -79,11 +79,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const logoutAll = useCallback(async () => {
-    try {
-      await authService.logoutAll();
-    } finally {
-      setState({ user: null, role: null, isAuthenticated: false, isLoading: false });
-    }
+    await authService.logoutAll();
+    setState({ user: null, role: null, isAuthenticated: false, isLoading: false });
   }, []);
 
   // NOTE: there is no PATCH /auth/me (or any profile-update endpoint) on the

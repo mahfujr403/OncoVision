@@ -28,16 +28,16 @@ domain-local, discoverable access keeps the dependency direction correct:
 `app.api` may depend on `app.core`, never the reverse.
 """
 
-from io import BytesIO
 from typing import Final
 
 from fastapi import UploadFile, status
-from PIL import Image, UnidentifiedImageError
+from PIL import UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.exceptions import OncoVisionError
 from app.core.logging import get_logger
 from app.core.settings import get_settings
+from app.utils.images import open_supported_image
 
 logger = get_logger(__name__)
 
@@ -262,7 +262,7 @@ class UploadValidator:
             The image's `(width, height)`, in pixels.
         """
         try:
-            with Image.open(BytesIO(contents)) as probe:
+            with open_supported_image(contents) as probe:
                 probe.verify()
         except UnidentifiedImageError as exc:
             logger.warning("Rejected upload with undecodable image data: %s", exc)
@@ -272,7 +272,7 @@ class UploadValidator:
             raise InvalidImageException() from exc
 
         try:
-            with Image.open(BytesIO(contents)) as reopened:
+            with open_supported_image(contents) as reopened:
                 return reopened.size
         except (UnidentifiedImageError, OSError) as exc:
             logger.warning("Failed to re-open validated image to read dimensions: %s", exc)

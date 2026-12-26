@@ -31,13 +31,13 @@ class JWTService:
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or get_settings()
 
-    def create_access_token(self, user_id: uuid.UUID, role: str) -> str:
-        """Create a short-lived access token carrying the user's role."""
+    def create_access_token(self, user_id: uuid.UUID, role: str, session_id: uuid.UUID) -> str:
+        """Create a short-lived access token carrying the user's role and session."""
         return self._create_token(
             user_id=user_id,
             token_type=TokenType.ACCESS,
             expires_delta=timedelta(minutes=self._settings.ACCESS_TOKEN_EXPIRE_MINUTES),
-            extra_claims={"role": role},
+            extra_claims={"role": role, "sid": str(session_id)},
         )
 
     def create_refresh_token(self, user_id: uuid.UUID) -> str:

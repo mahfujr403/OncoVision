@@ -30,6 +30,7 @@ class AdminAnalyticsService:
         self,
         user_id: str | None = None,
         filters: PredictionHistoryFilter | None = None,
+        demo_only: bool = False,
     ) -> PredictionAnalyticsResult:
         """Return aggregated analytics across every user, or one user via `user_id`.
 
@@ -37,5 +38,5 @@ class AdminAnalyticsService:
         `PredictionAnalyticsService.compute_admin_analytics()`.
         """
         return await self._analytics_service.compute_admin_analytics(
-            user_id=user_id, filters=filters
+            user_id=user_id, filters=filters, demo_only=demo_only
         )

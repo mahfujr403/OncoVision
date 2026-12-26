@@ -21,7 +21,7 @@ from app.api.v1.admin.examples import ADMIN_HISTORY_NOT_FOUND_EXAMPLE, FORBIDDEN
 from app.api.v1.predictions.examples import AUTHENTICATION_ERROR_EXAMPLE, INTERNAL_ERROR_EXAMPLE
 from app.constants.app import TAG_ADMIN
 from app.core.logging import get_logger
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, sees_demo_data_only
 from app.dependencies.services import get_admin_history_service
 from app.history.exceptions import PredictionHistoryNotFoundError
 from app.history.filters import PredictionHistoryFilter
@@ -133,7 +133,7 @@ def _build_admin_history_detail(
     },
 )
 async def list_history(
-    _admin: Annotated[User, Depends(require_admin)],
+    admin: Annotated[User, Depends(require_admin)],
     admin_history_service: Annotated[AdminHistoryService, Depends(get_admin_history_service)],
     page: Annotated[
         int, Query(ge=1, description="1-indexed page number to retrieve.")
@@ -195,7 +195,10 @@ async def list_history(
     )
 
     page_result = await admin_history_service.list_history(
-        page_request=page_request, filters=filters, user_id=user_id
+        page_request=page_request,
+        filters=filters,
+        user_id=user_id,
+        demo_only=sees_demo_data_only(admin),
     )
 
     email_by_user_id = await admin_history_service.get_user_emails(
@@ -250,7 +253,7 @@ async def list_history(
     },
 )
 async def get_history_detail(
-    _admin: Annotated[User, Depends(require_admin)],
+    admin: Annotated[User, Depends(require_admin)],
     admin_history_service: Annotated[AdminHistoryService, Depends(get_admin_history_service)],
     history_id: Annotated[
         str, Path(description="Unique identifier of the history record to retrieve.")
@@ -259,7 +262,9 @@ async def get_history_detail(
     """Return the complete details of a single prediction history record, regardless of owner."""
     logger.info("Admin history detail requested: history_id=%s", history_id)
 
-    history = await admin_history_service.get_history(history_id=history_id)
+    history = await admin_history_service.get_history(
+        history_id=history_id, demo_only=sees_demo_data_only(admin)
+    )
 
     if history is None:
         logger.warning("Admin history detail lookup failed: history_id=%s not_found=True", history_id)

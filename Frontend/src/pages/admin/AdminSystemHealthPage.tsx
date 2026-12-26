@@ -18,7 +18,7 @@ export default function AdminSystemHealthPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle
           title="System Health"
-          description="Live operational telemetry, inference engine state, and backend service monitoring."
+          description="State of the server, the database and the models."
         />
         <div className="flex items-center gap-2">
           {data && <OverallStatusBadge status={data.status} />}
@@ -28,7 +28,7 @@ export default function AdminSystemHealthPage() {
             onClick={() => refetch()}
             disabled={isFetching}
             className="gap-1.5 text-xs"
-            aria-label="Refresh system health telemetry"
+            aria-label="Refresh system health"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -37,7 +37,7 @@ export default function AdminSystemHealthPage() {
       </div>
 
       {isError ? (
-        <ErrorState message="Could not retrieve monitoring telemetry from backend services." onRetry={() => refetch()} />
+        <ErrorState message="Could not load the system status from the server." onRetry={() => refetch()} />
       ) : isLoading || !data ? (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -118,13 +118,13 @@ export default function AdminSystemHealthPage() {
             </CardContent>
           </Card>
 
-          {/* Model Runtime Daemon State */}
+          {/* Model state */}
           <Card className="p-5">
             <CardHeader className="p-0 pb-3 border-b border-border">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Cpu className="h-4 w-4 text-primary" />
-                  <CardTitle className="text-sm">Runtime Estimator Daemon Instances</CardTitle>
+                  <CardTitle className="text-sm">Models</CardTitle>
                 </div>
                 <span className="text-xs font-mono text-text-muted">
                   {data.runtime.models.length} registered processes
@@ -149,7 +149,7 @@ export default function AdminSystemHealthPage() {
                           {m.error_message ? (
                             <span className="text-error">{m.error_message}</span>
                           ) : (
-                            `Daemon Process ID: ${m.model_id}`
+                            `Model ID: ${m.model_id}`
                           )}
                         </p>
                       </div>
@@ -191,7 +191,7 @@ export default function AdminSystemHealthPage() {
             <div className="flex items-start gap-2.5">
               <Info className="h-4 w-4 text-text-muted shrink-0 mt-0.5" />
               <p>
-                Telemetry polled from backend health daemon (<code className="font-mono text-[11px] bg-secondary px-1 py-0.5 rounded">/api/v1/monitoring/status</code>).
+                Read from the backend (<code className="font-mono text-[11px] bg-secondary px-1 py-0.5 rounded">/api/v1/monitoring</code>).
                 Statuses represent factual connectivity and response codes.
               </p>
             </div>

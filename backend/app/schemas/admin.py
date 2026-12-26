@@ -103,7 +103,7 @@ class AdminHistoryItemSchema(BaseModel):
     )
     image_filename: str = Field(description="Original filename of the uploaded image.")
     predicted_class: str | None = Field(description="Final predicted class, if any.")
-    confidence: float = Field(description="Final calibrated confidence, as a percentage.")
+    confidence: float = Field(description="Weighted confidence of the ensemble, as a percentage. Not calibrated.")
     agreement_ratio: float = Field(description="Agreement ratio among participating models.")
     successful_models: list[str] = Field(description="Models that produced a valid prediction.")
     failed_models: list[str] = Field(description="Models that failed during this request.")

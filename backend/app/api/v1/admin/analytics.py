@@ -25,7 +25,7 @@ from app.api.v1.predictions.examples import AUTHENTICATION_ERROR_EXAMPLE, INTERN
 from app.api.v1.reports import EXPORT_LIMIT_EXCEEDED_RESPONSE
 from app.constants.app import TAG_ADMIN
 from app.core.logging import get_logger
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, sees_demo_data_only
 from app.dependencies.services import get_admin_analytics_service
 from app.models.user import User
 from app.schemas.reports import PredictionAnalyticsResponseSchema
@@ -91,7 +91,9 @@ async def get_admin_prediction_analytics(
         user_id or "all-users",
     )
 
-    result = await analytics_service.compute_analytics(user_id=user_id)
+    result = await analytics_service.compute_analytics(
+        user_id=user_id, demo_only=sees_demo_data_only(admin)
+    )
 
     logger.info(
         "Admin prediction analytics completed: admin_id=%s scope=%s "

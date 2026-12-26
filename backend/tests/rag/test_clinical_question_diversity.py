@@ -81,7 +81,7 @@ def real_test_prediction_summary() -> PredictionHistorySummary:
     """Real prediction summary matching the authorized production test record."""
     return PredictionHistorySummary(
         predicted_class="unknown",
-        confidence=0.5032,
+        confidence=50.32,
         agreement_ratio=0.50,
         participating_models=2,
         successful_models=["mobilenetv2", "densenet121"],

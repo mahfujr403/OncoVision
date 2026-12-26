@@ -54,6 +54,7 @@ from app.rag.safety import (
     SafetyEvaluator,
 )
 from app.rag.schemas import Citation, GroundedAnswer
+from app.utils.percent import format_percentage
 
 logger = logging.getLogger(__name__)
 
@@ -301,6 +302,24 @@ def check_claim_to_evidence(
     return True, None
 
 
+def normalize_citation_format(text: str) -> str:
+    """Write every reference to a numbered source as [S1].
+
+    The model sometimes writes (S1), [s1] or [Source 1], or puts the reference
+    on a line of its own. This changes only the notation: the source must still
+    exist and must still support the sentence.
+    """
+    source = r"(?:source\s+S?|S)(\d+)"
+    pattern = rf"\[\s*{source}(?:\s*,\s*{source})*\s*\]|\(\s*{source}(?:\s*,\s*{source})*\s*\)"
+
+    def _rewrite(match: re.Match) -> str:
+        return f"[{', '.join(f'S{number}' for number in re.findall(r'[0-9]+', match.group(0)))}]"
+
+    text = re.sub(pattern, _rewrite, text, flags=re.IGNORECASE)
+    # A reference on its own line belongs to the sentence before it
+    return re.sub(r"(?<=\S)\s*\n\s*((?:\[S\d+(?:, S\d+)*\][, \t]*)+)(?=\n|$)", r" \1", text)
+
+
 def validate_and_filter_generated_response(
     raw_response: str,
     source_map: dict[str, RetrievedDocument],
@@ -312,7 +331,7 @@ def validate_and_filter_generated_response(
     Returns:
         (clean_answer, valid_citation_ids, unsupported_count, primary_refusal_reason)
     """
-    lines = raw_response.split("\n")
+    lines = normalize_citation_format(raw_response).split("\n")
     units: list[str] = []
     for line in lines:
         line_str = line.strip()
@@ -496,7 +515,7 @@ class GroundedRAGGenerator:
                 refusal_message = (
                     f"The generated response could not be verified against the authoritative classifier prediction. "
                     f"The recorded classification remains {prediction_summary.predicted_class} "
-                    f"({round(prediction_summary.confidence * 100, 1)}% confidence). "
+                    f"({format_percentage(prediction_summary.confidence)} confidence). "
                     "Please review the prediction details or consult a qualified pathologist."
                 )
             elif refusal_reason == SafetyBoundary.VISUAL_EVIDENCE.value and not safety_eval.refusal_message:
@@ -530,14 +549,14 @@ class GroundedRAGGenerator:
         if grounding_decision.decision_reason == "conversational_greeting":
             is_bn = bool(re.search(r"[\u0980-\u09FF]", query))
             greeting_text = (
-                "হ্যালো! আমি অনকোভিশন ক্লিনিক্যাল এআই সহকারী (OncoVision Clinical Assistant)। "
+                "হ্যালো! আমি অনকোভিশনের এআই সহকারী (OncoVision AI assistant)। "
                 "আমি ফুসফুস ও কোলন ক্যান্সারের হিস্টোপ্যাথলজিক্যাল প্যাটার্ন, টিস্যু ক্লাসিফিকেশন এবং প্যাথলজি সংক্রান্ত তথ্য প্রদানে সাহায্য করতে পারি। "
                 "আজ আপনাকে কীভাবে সাহায্য করতে পারি?"
                 if is_bn
                 else
-                "Hello! I am OncoVision's Clinical Knowledge Assistant. I specialize in histopathological "
-                "analysis and educational evidence for lung and colon tissue classifications. "
-                "How can I assist you with clinical knowledge or pathology characteristics today?"
+                "Hello! I am OncoVision's AI assistant. I can explain lung and colon histopathology "
+                "and the tissue classes of this research prototype. "
+                "I do not give a diagnosis. What would you like to know?"
             )
             telemetry.finish(grounded=True, citations=0, refusal_reason=None)
             return GroundedAnswer(
@@ -817,7 +836,7 @@ class GroundedRAGGenerator:
                 refusal_message = (
                     f"The generated response could not be verified against the authoritative classifier prediction. "
                     f"The recorded classification remains {prediction_summary.predicted_class} "
-                    f"({round(prediction_summary.confidence * 100, 1)}% confidence). "
+                    f"({format_percentage(prediction_summary.confidence)} confidence). "
                     "Please review the prediction details or consult a qualified pathologist."
                 )
             elif refusal_reason == SafetyBoundary.VISUAL_EVIDENCE.value and not safety_eval.refusal_message:
@@ -849,14 +868,14 @@ class GroundedRAGGenerator:
         if grounding_decision.decision_reason == "conversational_greeting":
             is_bn = bool(re.search(r"[\u0980-\u09FF]", query))
             greeting_text = (
-                "হ্যালো! আমি অনকোভিশন ক্লিনিক্যাল এআই সহকারী (OncoVision Clinical Assistant)। "
+                "হ্যালো! আমি অনকোভিশনের এআই সহকারী (OncoVision AI assistant)। "
                 "আমি ফুসফুস ও কোলন ক্যান্সারের হিস্টোপ্যাথলজিক্যাল প্যাটার্ন, টিস্যু ক্লাসিফিকেশন এবং প্যাথলজি সংক্রান্ত তথ্য প্রদানে সাহায্য করতে পারি। "
                 "আজ আপনাকে কীভাবে সাহায্য করতে পারি?"
                 if is_bn
                 else
-                "Hello! I am OncoVision's Clinical Knowledge Assistant. I specialize in histopathological "
-                "analysis and educational evidence for lung and colon tissue classifications. "
-                "How can I assist you with clinical knowledge or pathology characteristics today?"
+                "Hello! I am OncoVision's AI assistant. I can explain lung and colon histopathology "
+                "and the tissue classes of this research prototype. "
+                "I do not give a diagnosis. What would you like to know?"
             )
             telemetry.finish(grounded=True, citations=0, refusal_reason=None)
             return GroundedAnswer(
@@ -1116,7 +1135,7 @@ class GroundedRAGGenerator:
                     refusal_message = (
                         f"The generated response could not be verified against the authoritative classifier prediction. "
                         f"The recorded classification remains {prediction_summary.predicted_class} "
-                        f"({round(prediction_summary.confidence * 100, 1)}% confidence). "
+                        f"({format_percentage(prediction_summary.confidence)} confidence). "
                         "Please review the prediction details or consult a qualified pathologist."
                     )
                 else:

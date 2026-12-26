@@ -16,7 +16,8 @@ Model Manifest -- so preprocessing settings are never hardcoded (ADR-006).
 Pipeline stages performed here, in order:
     1. Read/decode the uploaded image (`PreprocessingReadabilityValidator`)
     2. Validate readability
-    3. Convert to RGB (`transforms.convert_to_rgb`)
+    3. Convert to RGB (`transforms.convert_to_rgb`), then refuse a picture
+       that does not look like stained tissue (`TissueCheck`, if set)
     4. Resize to the resolved input size (`transforms.resize_image`)
     5. Convert pixel values to float32, preserving the raw `[0, 255]`
        range every current production model was trained on
@@ -40,6 +41,7 @@ from app.ml.preprocessing.preprocessing_result import (
     MANIFEST_SOURCE,
     PreprocessingResult,
 )
+from app.ml.preprocessing.tissue_check import TissueCheck
 from app.ml.preprocessing.transforms import (
     convert_to_rgb,
     normalize_pixels,
@@ -67,10 +69,12 @@ class ImagePreprocessor:
         registry: ModelRegistry | None = None,
         settings: Settings | None = None,
         validator: PreprocessingReadabilityValidator | None = None,
+        tissue_check: TissueCheck | None = None,
     ) -> None:
         self._registry = registry
         self._settings = settings or get_settings()
         self._validator = validator or PreprocessingReadabilityValidator()
+        self._tissue_check = tissue_check
 
     def preprocess(self, image_bytes: bytes) -> PreprocessingResult:
         """Run every preprocessing stage against a single uploaded image.
@@ -86,6 +90,7 @@ class ImagePreprocessor:
         Raises:
             UnreadableImageError: If the image cannot be decoded.
             ImageConversionError: If RGB conversion fails.
+            NotTissueImageError: If a `TissueCheck` is set and refuses the picture.
             ImageResizeError: If resizing fails.
             ImageNormalizationError: If normalization or tensor conversion fails.
         """
@@ -106,6 +111,8 @@ class ImagePreprocessor:
             input_size, preprocessing_source = self._resolve_input_size()
 
             rgb_image = convert_to_rgb(image)
+            if self._tissue_check is not None:
+                self._tissue_check.require_tissue(rgb_image)
             resized_image = resize_image(rgb_image, input_size)
             logger.info(
                 "Image resized: %dx%d -> %dx%d",

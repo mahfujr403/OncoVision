@@ -124,14 +124,14 @@ export default function SavedCasesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-semibold tracking-tight text-text-primary sm:text-2xl">
-              Saved Clinical Cases
+              Saved Cases
             </h1>
             <Badge variant="outline" className="font-mono text-[11px] tabular-nums">
               {cases.length} {cases.length === 1 ? 'case' : 'cases'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Cases retained for review, comparison, and longitudinal reference.
+            Cases kept for review and comparison.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -156,14 +156,13 @@ export default function SavedCasesPage() {
       {/* Investigational Disclaimer */}
       <div
         role="region"
-        aria-label="Clinical Decision Support Disclaimer"
+        aria-label="Research disclaimer"
         className="flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-raised/60 p-3.5 text-xs text-text-secondary"
       >
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
         <div className="space-y-0.5 leading-relaxed">
-          <span className="font-semibold text-text-primary">Clinical Decision Support Context: </span>
-          Retained cases represent archived AI evaluations for multidisciplinary review and comparative inquiry. Model
-          outputs are intended for investigational decision support and must be confirmed by a board-certified pathologist.
+          <span className="font-semibold text-text-primary">Research use only: </span>
+          Saved cases hold AI predictions for review and comparison. They are not a diagnosis.
         </div>
       </div>
 
@@ -246,7 +245,7 @@ export default function SavedCasesPage() {
         <Card className="py-12">
           <EmptyState
             icon={<Bookmark className="h-8 w-8 text-text-muted" />}
-            title="No saved clinical cases"
+            title="No saved cases"
             description="Save any histopathology prediction from history or analysis for follow-up review and comparison."
             action={{
               label: 'Start New Prediction',
@@ -264,7 +263,7 @@ export default function SavedCasesPage() {
         <Card className="py-10">
           <EmptyState
             icon={<SlidersHorizontal className="h-6 w-6 text-text-muted" />}
-            title="No matching clinical cases"
+            title="No matching cases"
             description="No saved cases match your active search and filter criteria."
             action={{
               label: 'Clear Filters',

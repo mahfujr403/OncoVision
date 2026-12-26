@@ -116,8 +116,7 @@ export function Footer() {
             >
               {APP_NAME}
             </a>
-            . Built for clinical research and oncological practice — not
-            clinically approved.
+            . A research prototype, not clinically validated.
           </p>
 
           <a

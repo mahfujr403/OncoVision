@@ -58,10 +58,10 @@ export default function ReportsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight font-display text-text-primary">
-              Diagnostic Reports &amp; Evidence Telemetry
+              Reports and Analytics
             </h1>
             <Badge variant="outline" className="font-mono text-[11px] text-text-muted">
-              Live Telemetry
+              Live data
             </Badge>
           </div>
           <p className="text-xs md:text-sm text-text-muted mt-0.5">
@@ -102,10 +102,10 @@ export default function ReportsPage() {
         <ShieldAlert className="h-4 w-4 shrink-0 text-accent mt-0.5" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-text-primary">
-            Investigational Clinical Decision Support
+            Research Use Only
           </p>
           <p className="text-text-muted mt-0.5 leading-relaxed">
-            Report analytics and model consensus distributions represent statistical computational evidence. These metrics do not represent clinical diagnostic accuracy or patient health outcomes and are provided exclusively for investigational pathology review.
+            These numbers describe what the models answered. They do not show how often the answers were right.
           </p>
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function ReportsPage() {
       {isError ? (
         <Card className="p-6 border border-border bg-surface">
           <ErrorState
-            title="Failed to Load Evidence Telemetry"
+            title="The report did not load"
             message="The analytics snapshot could not be computed or retrieved from the server."
             onRetry={() => refetch()}
           />
@@ -273,7 +273,7 @@ export default function ReportsPage() {
               Generated {formatDateTime(data.generated_at)}
             </span>
             <span className="truncate">
-              Telemetry Snapshot: {data.analytics_id}
+              Snapshot: {data.analytics_id}
             </span>
           </div>
         </>

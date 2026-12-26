@@ -50,11 +50,8 @@ export function PredictionWorkflowCard({
     >
       <div className="flex items-center justify-between mb-4 border-b border-border-subtle pb-2.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-          Diagnostic Workflow
+          Workflow
         </h3>
-        <span className="text-[10px] font-mono text-text-muted">
-          Protocol 4.2
-        </span>
       </div>
 
       <ol className="relative space-y-0" aria-label="Analysis workflow steps">
