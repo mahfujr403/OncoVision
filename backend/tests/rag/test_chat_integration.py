@@ -201,7 +201,7 @@ class TestCanonicalEvaluationCases:
 
             summary = PredictionHistorySummary(
                 predicted_class="lung_adenocarcinoma",
-                confidence=0.97,
+                confidence=97.0,
                 agreement_ratio=1.0,
                 successful_models=["DenseNet121", "MobileNetV2", "FeatureFusion"],
                 participating_models=3,

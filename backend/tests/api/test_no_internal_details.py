@@ -119,7 +119,7 @@ def test_a_failed_answer_hides_the_cause_and_logs_it(sign_in, kind, caplog):
     case = uuid.uuid4()
     found = MagicMock()
     found.scalar_one_or_none.return_value = PredictionHistoryRecord(
-        id=case, predicted_class="lung_adenocarcinoma", confidence=0.99, agreement_ratio=1.0
+        id=case, predicted_class="lung_adenocarcinoma", confidence=99.0, agreement_ratio=1.0
     )
     found.scalars.return_value.all.return_value = []
     database = AsyncMock()

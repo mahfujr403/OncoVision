@@ -103,7 +103,7 @@ def sample_context() -> RetrievedContext:
 def sample_prediction() -> PredictionHistorySummary:
     return PredictionHistorySummary(
         predicted_class="lung_adenocarcinoma",
-        confidence=0.985,
+        confidence=98.5,
         agreement_ratio=1.0,
         successful_models=["DenseNet121", "MobileNetV2", "FeatureFusion"],
         participating_models=3,

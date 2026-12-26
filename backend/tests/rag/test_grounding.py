@@ -319,7 +319,7 @@ class TestGeneratorGroundingIntegration:
 
             summary = PredictionHistorySummary(
                 predicted_class="lung_adenocarcinoma",
-                confidence=0.965,
+                confidence=96.5,
                 agreement_ratio=1.0,
                 successful_models=["DenseNet121", "MobileNetV2", "FeatureFusion"],
                 participating_models=3,
@@ -343,7 +343,7 @@ class TestGeneratorGroundingIntegration:
             assert result.grounded is True
             # Assert summary fields unchanged
             assert summary.predicted_class == "lung_adenocarcinoma"
-            assert summary.confidence == 0.965
+            assert summary.confidence == 96.5
             assert summary.agreement_ratio == 1.0
             assert summary.participating_models == 3
 

@@ -229,7 +229,7 @@ class TestChatServiceTenantIsolation:
                 id=pred_id,
                 user_id=user_b.id,
                 predicted_class="lung_aca",
-                confidence=0.95,
+                confidence=95.0,
                 agreement_ratio=1.0,
                 summary=None,
             )
@@ -272,7 +272,7 @@ class TestChatServiceTenantIsolation:
                 id=pred_2,
                 user_id=user_a.id,
                 predicted_class="lung_scc",
-                confidence=0.88,
+                confidence=88.0,
                 agreement_ratio=1.0,
                 summary=None,
             )

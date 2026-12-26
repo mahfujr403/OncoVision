@@ -54,6 +54,7 @@ from app.rag.safety import (
     SafetyEvaluator,
 )
 from app.rag.schemas import Citation, GroundedAnswer
+from app.utils.percent import format_percentage
 
 logger = logging.getLogger(__name__)
 
@@ -496,7 +497,7 @@ class GroundedRAGGenerator:
                 refusal_message = (
                     f"The generated response could not be verified against the authoritative classifier prediction. "
                     f"The recorded classification remains {prediction_summary.predicted_class} "
-                    f"({round(prediction_summary.confidence * 100, 1)}% confidence). "
+                    f"({format_percentage(prediction_summary.confidence)} confidence). "
                     "Please review the prediction details or consult a qualified pathologist."
                 )
             elif refusal_reason == SafetyBoundary.VISUAL_EVIDENCE.value and not safety_eval.refusal_message:
@@ -817,7 +818,7 @@ class GroundedRAGGenerator:
                 refusal_message = (
                     f"The generated response could not be verified against the authoritative classifier prediction. "
                     f"The recorded classification remains {prediction_summary.predicted_class} "
-                    f"({round(prediction_summary.confidence * 100, 1)}% confidence). "
+                    f"({format_percentage(prediction_summary.confidence)} confidence). "
                     "Please review the prediction details or consult a qualified pathologist."
                 )
             elif refusal_reason == SafetyBoundary.VISUAL_EVIDENCE.value and not safety_eval.refusal_message:
@@ -1116,7 +1117,7 @@ class GroundedRAGGenerator:
                     refusal_message = (
                         f"The generated response could not be verified against the authoritative classifier prediction. "
                         f"The recorded classification remains {prediction_summary.predicted_class} "
-                        f"({round(prediction_summary.confidence * 100, 1)}% confidence). "
+                        f"({format_percentage(prediction_summary.confidence)} confidence). "
                         "Please review the prediction details or consult a qualified pathologist."
                     )
                 else:
