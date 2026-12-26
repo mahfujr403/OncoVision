@@ -332,25 +332,25 @@ def validate_and_filter_generated_response(
         (clean_answer, valid_citation_ids, unsupported_count, primary_refusal_reason)
     """
     lines = normalize_citation_format(raw_response).split("\n")
-    units: list[str] = []
-    for line in lines:
+    units: list[tuple[int, str]] = []
+    for line_number, line in enumerate(lines):
         line_str = line.strip()
         if not line_str:
             continue
-        sub_sents = re.split(r'(?<!\bMd\.)(?<!\bDr\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\bet al\.)(?<=[.!?])\s+(?=[A-Z0-9*#\-])', line_str)
+        sub_sents = re.split(r'(?<!\bMd\.)(?<!\bDr\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\bet al\.)(?<!\bMst\.)(?<!\b[A-Z]\.)(?<!^\d\.)(?<!^\d\d\.)(?<=[.!?])\s+(?=[A-Z0-9*#\-])', line_str)
         for s in sub_sents:
             s_clean = s.strip()
             if s_clean:
-                units.append(s_clean)
+                units.append((line_number, s_clean))
 
-    retained_units: list[str] = []
+    retained_lines: dict[int, list[str]] = {}
     retained_citation_ids: set[str] = set()
     unsupported_count = 0
     primary_failure_reason: str | None = None
 
     is_explicit_dev = is_explicit_developer_query(query)
 
-    for unit in units:
+    for line_number, unit in units:
         # If this is an ordinary medical/classifier query, suppress developer boilerplate units
         if not is_explicit_dev and is_developer_boilerplate_unit(unit):
             continue
@@ -379,7 +379,7 @@ def validate_and_filter_generated_response(
                     clean_unit = dev_url_pat.sub("", clean_unit)
             clean_unit = re.sub(r"[ \t]+", " ", clean_unit).strip()
             if clean_unit:
-                retained_units.append(clean_unit)
+                retained_lines.setdefault(line_number, []).append(clean_unit)
             continue
 
         valid_cids = [cid for cid in bracket_citations if cid in source_map]
@@ -415,7 +415,7 @@ def validate_and_filter_generated_response(
                 clean_unit = dev_url_pat.sub("", clean_unit)
         clean_unit = re.sub(r"[ \t]+", " ", clean_unit).strip()
         if clean_unit:
-            retained_units.append(clean_unit)
+            retained_lines.setdefault(line_number, []).append(clean_unit)
             for cid in valid_cids:
                 retained_citation_ids.add(cid)
 
@@ -423,7 +423,7 @@ def validate_and_filter_generated_response(
         list(retained_citation_ids),
         key=lambda x: int(x[1:]) if x[1:].isdigit() else 9999,
     )
-    cleaned_text = "\n".join(retained_units).strip()
+    cleaned_text = "\n".join(" ".join(sentences) for sentences in retained_lines.values()).strip()
     return cleaned_text, sorted_cids, unsupported_count, primary_failure_reason
 
 
