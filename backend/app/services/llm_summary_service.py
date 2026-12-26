@@ -89,7 +89,10 @@ class LLMSummaryService:
         prediction = result.scalar_one_or_none()
 
         if prediction is None:
-            raise RequestRefusedError("Prediction not found or you do not have access to it.")
+            raise RequestRefusedError(
+                "There is no saved result for this prediction, and a summary needs one. "
+                "Turn on \"Save to history\" and analyze the image again."
+            )
 
         # Return the saved summary, unless it is one of the old wrong ones ("9999.77%")
         if prediction.ai_summary and not overstates_confidence(prediction.ai_summary):
