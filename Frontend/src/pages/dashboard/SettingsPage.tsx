@@ -44,7 +44,8 @@ export default function SettingsPage() {
   const navigate = useNavigate();
 
   const handleSignOutAllDevices = async () => {
-    await logoutAll();
+    // Everyone who tries the demo shares one account, so only this session ends.
+    await (user?.is_demo ? logout() : logoutAll());
     navigate(ROUTES.LOGIN, { replace: true });
   };
 
@@ -448,7 +449,9 @@ export default function SettingsPage() {
                 </Button>
               </div>
               <p className="text-[11px] text-text-muted leading-relaxed">
-                "Sign out of all devices" triggers backend token revocation (POST /api/v1/auth/logout-all), invalidating all issued refresh tokens immediately.
+                {user?.is_demo
+                  ? 'This is a shared demo account, so "Sign out of all devices" ends only your own session.'
+                  : '"Sign out of all devices" triggers backend token revocation (POST /api/v1/auth/logout-all), invalidating all issued refresh tokens immediately.'}
               </p>
             </CardContent>
           </Card>

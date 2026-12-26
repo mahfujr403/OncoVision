@@ -62,11 +62,11 @@ export default function DashboardPage() {
       {/* Stats */}
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-          {isAdmin ? 'Platform-wide Stats' : 'Your Stats'}
+          {!isAdmin ? 'Your Stats' : user?.is_demo ? 'Demo Workspace Stats' : 'Platform-wide Stats'}
         </p>
         {isAdmin && (
           <Badge variant="info" className="text-[10px]">
-            All users, including admins
+            {user?.is_demo ? 'Demo and sample accounts only' : 'All users, including admins'}
           </Badge>
         )}
       </div>
