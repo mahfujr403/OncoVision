@@ -18,6 +18,7 @@ from typing import Any, AsyncGenerator
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import RequestRefusedError
 from app.core.settings import get_settings
 from app.llm.client import get_gemini_client
 from app.llm.prompts import (
@@ -135,6 +136,9 @@ def _filter_and_format_sources(chunks, citations=None, is_grounded: bool = True)
     return selected_chunks
 
 
+GENERATION_FAILED_MESSAGE = "An error occurred while generating the explanation. Please try again."
+
+
 class ChatService:
     """Service for handling prediction-specific and RAG knowledge chats (Phase 4)."""
 
@@ -145,13 +149,13 @@ class ChatService:
         self.generator = GroundedRAGGenerator()
 
     async def _check_rate_limit(self, user_id: uuid.UUID) -> None:
-        """Raise ``ValueError`` if the user has exceeded the rate limit."""
+        """Raise ``RequestRefusedError`` if the user has exceeded the rate limit."""
         count = await self.repo.count_user_messages_in_window(
             user_id,
             window_seconds=settings.CHAT_RATE_LIMIT_WINDOW_SECONDS,
         )
         if count >= settings.CHAT_RATE_LIMIT_MAX_REQUESTS:
-            raise ValueError(
+            raise RequestRefusedError(
                 f"Rate limit exceeded. Maximum {settings.CHAT_RATE_LIMIT_MAX_REQUESTS} "
                 f"messages per {settings.CHAT_RATE_LIMIT_WINDOW_SECONDS // 60} minutes."
             )
@@ -189,7 +193,7 @@ class ChatService:
         result = await self.session.execute(stmt)
         prediction = result.scalar_one_or_none()
         if prediction is None:
-            raise ValueError("Prediction not found or access denied.")
+            raise RequestRefusedError("Prediction not found or access denied.")
 
         if conversation_id is not None:
             conv_meta = await self.repo.get_conversation_metadata(conversation_id)
@@ -199,7 +203,7 @@ class ChatService:
                 or conv_meta["chat_type"] != "prediction"
                 or conv_meta["prediction_id"] != prediction.id
             ):
-                raise ValueError("Conversation not found or access denied.")
+                raise RequestRefusedError("Conversation not found or access denied.")
             conv_id = conversation_id
         else:
             conv_id = uuid.uuid4()
@@ -388,7 +392,7 @@ class ChatService:
                 or conv_meta["user_id"] != user_id
                 or conv_meta["chat_type"] != "knowledge"
             ):
-                raise ValueError("Conversation not found or access denied.")
+                raise RequestRefusedError("Conversation not found or access denied.")
             conv_id = conversation_id
         else:
             conv_id = uuid.uuid4()
@@ -566,7 +570,7 @@ class ChatService:
 
         try:
             await self._check_rate_limit(user_id)
-        except ValueError as e:
+        except RequestRefusedError as e:
             yield {
                 "event": "error",
                 "data": json.dumps({"code": "rate_limit_exceeded", "message": str(e)}),
@@ -773,7 +777,7 @@ class ChatService:
                 logger.error("Both stream and direct generation failed in stream_prediction_chat: %s | %s", gen_err, fb_err, exc_info=True)
                 yield {
                     "event": "error",
-                    "data": json.dumps({"error_type": "server_error", "code": "server_error", "message": f"An error occurred while generating the explanation: {gen_err}"}),
+                    "data": json.dumps({"error_type": "server_error", "code": "server_error", "message": GENERATION_FAILED_MESSAGE}),
                 }
                 return
 
@@ -872,7 +876,7 @@ class ChatService:
 
         try:
             await self._check_rate_limit(user_id)
-        except ValueError as e:
+        except RequestRefusedError as e:
             yield {
                 "event": "error",
                 "data": json.dumps({"code": "rate_limit_exceeded", "message": str(e)}),
@@ -1059,7 +1063,7 @@ class ChatService:
                 logger.error("Both stream and direct generation failed in stream_knowledge_chat: %s | %s", gen_err, fb_err, exc_info=True)
                 yield {
                     "event": "error",
-                    "data": json.dumps({"error_type": "server_error", "code": "server_error", "message": f"An error occurred while generating the explanation: {gen_err}"}),
+                    "data": json.dumps({"error_type": "server_error", "code": "server_error", "message": GENERATION_FAILED_MESSAGE}),
                 }
                 return
 

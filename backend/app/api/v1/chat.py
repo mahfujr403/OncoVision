@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sse_starlette.sse import EventSourceResponse
 
+from app.core.exceptions import RequestRefusedError
 from app.database.session import get_db
 from app.dependencies.auth import get_current_active_user
 from app.models.user import User
@@ -43,7 +44,7 @@ async def prediction_chat_endpoint(
             request_id=request_id,
         )
         return success_response(data=result, message="Message sent successfully")
-    except ValueError as e:
+    except RequestRefusedError as e:
         return error_response(message=str(e), status_code=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
         logger.error("Error in prediction chat endpoint: %s", e, exc_info=True)
@@ -101,7 +102,7 @@ async def knowledge_chat_endpoint(
             request_id=request_id,
         )
         return success_response(data=result, message="Message sent successfully")
-    except ValueError as e:
+    except RequestRefusedError as e:
         return error_response(message=str(e), status_code=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
         logger.error("Error in knowledge chat endpoint: %s", e, exc_info=True)

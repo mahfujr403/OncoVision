@@ -318,12 +318,12 @@ All endpoints below are served under the `/api/v1` prefix unless noted.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/` | none | Application name, version, environment |
+| GET | `/` | none | Application name and version |
 | GET | `/health` | none | Service health check |
-| GET | `/system` | none | Application, runtime, and storage info |
-| GET | `/system/models` | none | Registered model manifest summary (enabled models, cache availability) |
-| GET | `/system/runtime` | none | AI Runtime Manager health snapshot (loaded/failed/pending models, memory status) |
-| GET | `/system/models/status` | none | Per-model runtime lifecycle status |
+| GET | `/system` | admin, not the demo account | Application, runtime, and storage info |
+| GET | `/system/models` | access token | Registered model manifest summary (enabled models, cache availability) |
+| GET | `/system/runtime` | admin | AI Runtime Manager health snapshot (loaded/failed/pending models, memory status) |
+| GET | `/system/models/status` | admin | Per-model runtime lifecycle status |
 
 ### Authentication (`/auth`)
 
