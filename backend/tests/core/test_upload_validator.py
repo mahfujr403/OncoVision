@@ -1,7 +1,4 @@
 """Verification tests for `app.core.upload.UploadValidator` (Phase 4.2).
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/core/test_upload_validator.py
 """
 
 import asyncio
@@ -47,7 +44,7 @@ async def run_case(name, coro_factory, expect_exception=None):
         return False
 
 
-async def main() -> None:
+async def run_every_case() -> None:
     validator = UploadValidator()
     results = []
 
@@ -136,14 +133,8 @@ async def main() -> None:
         ),
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
+    assert all(results), "The captured output names the failed cases"
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def test_every_case() -> None:
+    asyncio.run(run_every_case())

@@ -10,9 +10,6 @@ module docstring), so these checks intentionally assert on schema
 status codes, and examples -- never on prediction, runtime, or
 ensemble behavior, which are already covered by the Phase 4.1-4.8.3
 test suites.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/api/test_openapi_documentation.py
 """
 
 from app.constants.app import TAG_PREDICTIONS
@@ -47,7 +44,7 @@ def check(name: str, condition: bool) -> bool:
     return condition
 
 
-def main() -> None:
+def test_every_case() -> None:
     results: list[bool] = []
 
     # 1. The OpenAPI schema must generate successfully at all -- this is
@@ -99,7 +96,9 @@ def main() -> None:
             bool(multipart_content),
         )
     )
-    form_schema_properties = multipart_content.get("schema", {}).get("properties", {})
+    form_schema_name = multipart_content.get("schema", {}).get("$ref", "").rsplit("/", 1)[-1]
+    form_schema = schema["components"]["schemas"].get(form_schema_name, {})
+    form_schema_properties = form_schema.get("properties", {})
     for expected_field in (
         "image",
         "confidence_threshold",
@@ -179,14 +178,4 @@ def main() -> None:
         )
     )
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
-
-
-if __name__ == "__main__":
-    main()
+    assert all(results), "The captured output names the failed cases"

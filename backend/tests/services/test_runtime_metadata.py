@@ -5,9 +5,6 @@ Uses a lightweight fake `RuntimeAdapter` so these tests exercise only
 independent of `AIRuntimeManager` or `ModelRegistry` (already covered by
 `tests/services/test_runtime_adapter.py`), following the same fake-based
 pattern as `tests/services/test_runtime_validator.py`.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/services/test_runtime_metadata.py
 """
 
 import asyncio
@@ -128,7 +125,7 @@ async def run_case(name, coro_factory, expect_exception=None) -> bool:
         return False
 
 
-async def main() -> None:
+async def run_every_case() -> None:
     results: list[bool] = []
 
     # 1. Fully operational runtime: two loaded, zero failed, one lazy.
@@ -279,14 +276,8 @@ async def main() -> None:
         and dumped["loaded_model_count"] == 2,
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
+    assert all(results), "The captured output names the failed cases"
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def test_every_case() -> None:
+    asyncio.run(run_every_case())

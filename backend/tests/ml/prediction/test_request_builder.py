@@ -6,15 +6,13 @@ so these tests exercise `PredictionRequestBuilder` in isolation, without
 importing `app.services` -- consistent with the project's rule that
 `app/ml` never imports `app/services` (see
 `app.ml.prediction.request_metadata`).
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/ml/prediction/test_request_builder.py
 """
 
 import uuid
 from types import SimpleNamespace
 
 import numpy as np
+from pydantic import BaseModel
 
 from app.ml.prediction.exceptions import (
     MissingPreprocessingResultError,
@@ -61,8 +59,20 @@ def make_runtime_validation(is_valid: bool = True, loaded_model_count: int = 2) 
     )
 
 
-def make_runtime_metadata() -> SimpleNamespace:
-    return SimpleNamespace(
+class FakeRuntimeMetadata(BaseModel):
+    """Like the real metadata, this can be written as JSON."""
+
+    manifest_version: str
+    runtime_version: str
+    frameworks: list[str]
+    loaded_model_count: int
+    failed_model_count: int
+    lazy_model_count: int
+    collected_at: str
+
+
+def make_runtime_metadata() -> FakeRuntimeMetadata:
+    return FakeRuntimeMetadata(
         manifest_version="oncovision-manifest-v3",
         runtime_version="1.0.0",
         frameworks=["tensorflow"],
@@ -113,7 +123,7 @@ def run_case(name, fn, expect_exception=None) -> bool:
         return False
 
 
-def main() -> None:
+def test_every_case() -> None:
     results: list[bool] = []
     builder = PredictionRequestBuilder()
 
@@ -247,14 +257,4 @@ def main() -> None:
         expect_exception=NoLoadedModelsForRequestError,
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
-
-
-if __name__ == "__main__":
-    main()
+    assert all(results), "The captured output names the failed cases"

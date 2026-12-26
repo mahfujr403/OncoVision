@@ -1,7 +1,4 @@
 """Verification tests for the Phase 4.4 Prediction Service skeleton (ADR-013).
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/services/test_prediction_service.py
 """
 
 import asyncio
@@ -64,7 +61,7 @@ def check(name: str, condition: bool) -> bool:
     return condition
 
 
-async def main() -> None:
+async def run_every_case() -> None:
     results: list[bool] = []
 
     service = PredictionService(upload_validator=UploadValidator())
@@ -278,14 +275,8 @@ async def main() -> None:
         expect_exception=EnsembleUnavailableError,
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
+    assert all(results), "The captured output names the failed cases"
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def test_every_case() -> None:
+    asyncio.run(run_every_case())
