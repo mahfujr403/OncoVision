@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
-    "test": "node --test --experimental-strip-types src/lib/sseParser.test.ts src/features/auth/services/authService.test.ts src/api/services/chatService.test.ts src/api/session.test.ts src/securityHeaders.test.ts"
+    "test": "node --test --experimental-strip-types src/lib/sseParser.test.ts src/features/auth/services/authService.test.ts src/api/services/chatService.test.ts src/api/session.test.ts src/securityHeaders.test.ts src/utils/formatters.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

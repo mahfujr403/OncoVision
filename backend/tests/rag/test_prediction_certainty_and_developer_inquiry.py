@@ -41,7 +41,7 @@ def grounding_evaluator() -> GroundingEvaluator:
 def sample_prediction_summary() -> PredictionHistorySummary:
     return PredictionHistorySummary(
         predicted_class="colon_adenocarcinoma",
-        confidence=0.9997,
+        confidence=99.97,
         agreement_ratio=1.0,
         participating_models=2,
         successful_models=["DenseNet121", "EfficientNetV2B0_ResNet50_Fusion"],

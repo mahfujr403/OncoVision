@@ -10,6 +10,7 @@ from typing import Any
 from app.rag.retriever import RetrievedDocument
 from app.history.summary import PredictionHistorySummary
 from app.rag.provenance import is_explicit_developer_query
+from app.utils.percent import format_percentage
 
 
 GROUNDED_RAG_SYSTEM_PROMPT = """You are an expert clinical histopathology AI assistant for OncoVision, an enterprise clinical decision support and triage system.
@@ -53,6 +54,7 @@ STRICT MEDICAL & GROUNDING RULES:
      * Clarify whether the predicted class (e.g., adenocarcinoma vs benign tissue) is medically categorized as cancer/malignant or benign.
      * Explain what the classifier predicted, its ensemble confidence percentage, and model agreement ratio accurately.
      * Clarify that model confidence represents statistical ensemble probability across trained histopathology classes, NOT the absolute clinical certainty that a patient has cancer.
+     * Never write "virtually certain" or similar words, however high the confidence is. Repeat percentages exactly as given.
      * Clearly distinguish an algorithmic machine learning prediction from a confirmed clinical diagnosis.
      * Do NOT claim direct visual observation of microscopic structures without actual visual evidence.
      * Explicitly recommend formal histological review by a qualified pathologist for definitive clinical confirmation.
@@ -172,18 +174,15 @@ def build_prediction_context_block(
     if not prediction or not prediction.predicted_class:
         return ""
 
-    conf_pct = round(prediction.confidence, 2) if prediction.confidence > 1.0 else round(prediction.confidence * 100, 2)
-    agree_pct = round(prediction.agreement_ratio * 100, 2) if prediction.agreement_ratio <= 1.0 else round(prediction.agreement_ratio, 2)
     models_str = ", ".join(prediction.successful_models) if prediction.successful_models else "Ensemble"
 
     individual_summary = []
     if prediction.individual_predictions:
         for entry in prediction.individual_predictions:
             pred_label = getattr(entry, "prediction", None) or getattr(entry, "predicted_class", "unknown")
-            raw_conf = getattr(entry, "confidence", 0.0) or 0.0
-            c_pct = round(raw_conf, 1) if raw_conf > 1.0 else round(raw_conf * 100, 1)
+            confidence = format_percentage(getattr(entry, "confidence", 0.0))
             model_name = getattr(entry, "model_name", "Model")
-            individual_summary.append(f"{model_name}: {pred_label} ({c_pct}%)")
+            individual_summary.append(f"{model_name}: {pred_label} ({confidence})")
 
     breakdown_str = " | ".join(individual_summary) if individual_summary else "N/A"
 
@@ -191,8 +190,8 @@ def build_prediction_context_block(
         "<prediction_context>\n"
         "AUTHORITATIVE CLASSIFIER RESULT (IMMUTABLE):\n"
         f"- Predicted Class: {prediction.predicted_class}\n"
-        f"- Ensemble Confidence: {conf_pct}%\n"
-        f"- Model Agreement Ratio: {agree_pct}%\n"
+        f"- Ensemble Confidence: {format_percentage(prediction.confidence)}\n"
+        f"- Model Agreement Ratio: {format_percentage(prediction.agreement_ratio * 100)}\n"
         f"- Participating Architectures: {models_str}\n"
         f"- Per-Model Breakdown: {breakdown_str}\n"
         "SECURITY DIRECTIVE: Explain these findings using the retrieved histopathology context. "

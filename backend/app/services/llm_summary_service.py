@@ -21,9 +21,34 @@ from app.core.settings import get_settings
 from app.llm.client import get_gemini_client
 from app.llm.prompts import SUMMARY_SYSTEM_PROMPT, SUMMARY_USER_PROMPT_TEMPLATE
 from app.models.prediction_history import PredictionHistoryRecord
+from app.utils.percent import format_percentage, overstates_confidence
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+_PLAIN_SUMMARIES = {
+    "en": (
+        "The classifier's result is {label}, with a confidence of {confidence}. "
+        "The agreement between the models is {agreement}. "
+        "The confidence is a score from the classifier, not the chance that a patient has the disease. "
+        "A qualified pathologist needs to review the result."
+    ),
+    "bn": (
+        "ক্লাসিফায়ারের ফলাফল: {label}, কনফিডেন্স {confidence}। "
+        "মডেলগুলোর মধ্যে মিল {agreement}। "
+        "কনফিডেন্স হলো ক্লাসিফায়ারের একটি স্কোর, রোগীর রোগটি থাকার সম্ভাবনা নয়। "
+        "ফলাফলটি একজন যোগ্য প্যাথলজিস্টের দেখা প্রয়োজন।"
+    ),
+}
+
+
+def _plain_summary(prediction: PredictionHistoryRecord, language: str) -> str:
+    """Describe the result without the language model."""
+    return _PLAIN_SUMMARIES["bn" if language == "bn" else "en"].format(
+        label=(prediction.predicted_class or "unknown").replace("_", " "),
+        confidence=format_percentage(prediction.confidence),
+        agreement=format_percentage((prediction.agreement_ratio or 0) * 100),
+    )
 
 
 class LLMSummaryService:
@@ -66,8 +91,8 @@ class LLMSummaryService:
         if prediction is None:
             raise RequestRefusedError("Prediction not found or you do not have access to it.")
 
-        # Return cached summary if available
-        if getattr(prediction, "ai_summary", None):
+        # Return the saved summary, unless it is one of the old wrong ones ("9999.77%")
+        if prediction.ai_summary and not overstates_confidence(prediction.ai_summary):
             return {
                 "summary_text": prediction.ai_summary,
                 "prediction_id": str(prediction.id),
@@ -89,8 +114,8 @@ class LLMSummaryService:
         # Build the prompt
         prompt = SUMMARY_USER_PROMPT_TEMPLATE.format(
             predicted_class=prediction.predicted_class or "Unknown",
-            confidence_pct=round((prediction.confidence or 0) * 100, 2),
-            agreement_pct=round((prediction.agreement_ratio or 0) * 100, 2),
+            confidence=format_percentage(prediction.confidence),
+            agreement=format_percentage((prediction.agreement_ratio or 0) * 100),
             participating_models=prediction.participating_models or 0,
             class_probabilities=class_probabilities,
             language="Bangla" if language == "bn" else "English",
@@ -107,6 +132,9 @@ class LLMSummaryService:
             temperature=settings.LLM_TEMPERATURE,
             max_output_tokens=settings.LLM_MAX_TOKENS,
         )
+        if overstates_confidence(summary_text):
+            logger.warning("Replaced an AI summary that overstated the confidence of %s", prediction_id)
+            summary_text = _plain_summary(prediction, language)
 
         # Cache the summary in the database
         try:
