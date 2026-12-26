@@ -100,10 +100,10 @@ export default function HistoryDetailPage() {
         <ShieldAlert className="h-4 w-4 shrink-0 text-accent mt-0.5" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-text-primary">
-            Investigational Clinical Decision Support
+            Research Use Only
           </p>
           <p className="text-text-muted mt-0.5 leading-relaxed">
-            OncoVision AI computational pathology evaluations are provided solely for research and investigational decision support. Model classifications do not constitute a standalone medical diagnosis and must be interpreted by a certified pathologist in conjunction with complete clinical context.
+            OncoVision AI computational pathology evaluations are provided for research only. Model classifications do not constitute a standalone medical diagnosis and must be interpreted by a certified pathologist in conjunction with complete clinical context.
           </p>
         </div>
       </div>

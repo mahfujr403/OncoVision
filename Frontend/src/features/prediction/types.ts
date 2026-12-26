@@ -1,13 +1,5 @@
 export type WorkspaceStatus = 'idle' | 'uploading' | 'processing' | 'complete' | 'error';
 
-export interface ModelInfo {
-  id: string;
-  name: string;
-  version: string;
-  architecture: string;
-  active: boolean;
-}
-
 export interface WorkflowStep {
   step: number;
   label: string;

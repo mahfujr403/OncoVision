@@ -13,27 +13,27 @@ const FEATURES = [
   {
     icon: <Brain className="h-5 w-5" />,
     title: 'Ensemble AI Consensus',
-    description: 'Three distinct deep learning architectures combined via weighted probability voting for robust classification.',
+    description: 'Up to three deep learning models vote on each image. Each model has a fixed weight.',
   },
   {
     icon: <Microscope className="h-5 w-5" />,
     title: 'Histopathology Specialization',
-    description: 'Trained specifically on lung and colon tissue histology for accurate morphological pattern recognition.',
+    description: 'The models were trained on images of lung and colon tissue, in five classes.',
   },
   {
     icon: <BarChart3 className="h-5 w-5" />,
-    title: 'Verifiable Telemetry',
-    description: 'Every inference outputs model-level confidence distributions, consensus ratios, and latency metrics.',
+    title: 'Details for Every Result',
+    description: 'Each result shows the confidence of every model, how many models agreed, and the processing time.',
   },
   {
     icon: <Shield className="h-5 w-5" />,
-    title: 'Research & Decision Support',
-    description: 'Investigational platform designed for academic and laboratory research with transparent evidence reporting.',
+    title: 'Research Prototype',
+    description: 'For research and learning only. It is not clinically validated and must not be used for diagnosis.',
   },
   {
     icon: <Zap className="h-5 w-5" />,
-    title: 'Sub-Second Execution',
-    description: 'High-throughput inference pipeline producing multi-model evaluation results in milliseconds.',
+    title: 'One Upload, Several Models',
+    description: 'The server runs the models one after another and combines their results.',
   },
   {
     icon: <GitCompare className="h-5 w-5" />,
@@ -51,18 +51,18 @@ const MODELS = [
 const WORKFLOW_STEPS = [
   {
     step: '01',
-    title: 'Slide Ingestion',
-    description: 'Drag and drop standard H&E stained histopathology slide tiles in JPEG, PNG, or TIFF formats.',
+    title: 'Upload an Image',
+    description: 'Choose one H&E stained tissue image in JPEG, PNG or TIFF format, up to 10 MB.',
   },
   {
     step: '02',
-    title: 'Ensemble Inference',
-    description: 'Constituent neural networks analyze cellular morphology independently in parallel runtime workers.',
+    title: 'The Models Classify It',
+    description: 'Each model classifies the image on its own, one after another.',
   },
   {
     step: '03',
-    title: 'Consensus & Evidence',
-    description: 'Inspect weighted ensemble predictions, concordance ratios, and generated clinical decision-support summaries.',
+    title: 'Read the Result',
+    description: 'See the weighted result, the model agreement and a written summary.',
   },
 ];
 
@@ -110,8 +110,8 @@ export default function LandingPage() {
             </motion.h1>
 
             <motion.p variants={fadein} className="text-base sm:text-lg text-text-secondary max-w-xl leading-relaxed">
-              OncoVision AI orchestrates a synchronized 3-model deep learning ensemble to evaluate lung and colon
-              tissue slides with per-model consensus, transparent confidence metrics, and clinical decision support context.
+              OncoVision AI is a research prototype. Up to three deep learning models classify images of lung and colon
+              tissue, and you can see the confidence of each model. It is not clinically validated.
             </motion.p>
 
             {/* Hero CTAs */}
@@ -142,7 +142,7 @@ export default function LandingPage() {
               </div>
               <div className="h-7 w-px bg-border-subtle" />
               <div>
-                <span className="text-text-primary font-bold text-base block">WSI &amp; Tiles</span>
+                <span className="text-text-primary font-bold text-base block">Image Tiles</span>
                 <span className="text-text-muted">JPEG · PNG · TIFF</span>
               </div>
             </motion.div>
@@ -210,7 +210,7 @@ export default function LandingPage() {
               Built for Research Precision
             </h2>
             <p className="text-text-muted text-xs sm:text-sm leading-relaxed">
-              Explore deep learning histopathology classification with transparent runtime telemetry and reproducible evidence.
+              See how an image is classified and what each model answered.
             </p>
           </div>
 
@@ -244,7 +244,7 @@ export default function LandingPage() {
       <section id="workflow" className="px-4 sm:px-6 py-12 border-t border-border bg-surface-raised/20">
         <div className="max-w-5xl mx-auto space-y-12">
           <div className="text-center space-y-2 max-w-xl mx-auto">
-            <Badge variant="outline" className="font-mono text-xs">Diagnostic Pipeline</Badge>
+            <Badge variant="outline" className="font-mono text-xs">How It Works</Badge>
             <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text-primary">
               Three Steps to Classification
             </h2>
@@ -281,7 +281,7 @@ export default function LandingPage() {
               Multi-Model AI Runtime
             </h2>
             <p className="text-text-muted text-xs sm:text-sm">
-              Live neural network architectures registered within the inference pipeline.
+              The models that the server is set up to use.
             </p>
           </div>
 

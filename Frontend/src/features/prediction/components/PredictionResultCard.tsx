@@ -272,7 +272,7 @@ export function PredictionResultCard({
         </div>
       </div>
 
-      {/* ── AI Clinical Decision Support Summary ── */}
+      {/* ── AI Summary ── */}
       <AISummaryCard predictionId={result.prediction_id} />
 
       {/* ── Individual Model Predictions Breakdown ── */}

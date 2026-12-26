@@ -342,7 +342,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Two-Factor Authentication (2FA)</CardTitle>
-              <CardDescription>Hardware security keys or TOTP authenticator enforcement</CardDescription>
+              <CardDescription>A second step when you sign in</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -350,7 +350,7 @@ export default function SettingsPage() {
                   <Badge variant="warning" dot>Not Configured</Badge>
                 </div>
                 <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                  Enterprise SSO / TOTP integration is scheduled for an upcoming security release.
+                  Two-factor sign-in is not available yet.
                 </p>
               </div>
               <Button size="sm" variant="outline" disabled className="self-start sm:self-auto">

@@ -156,14 +156,14 @@ export default function SavedCasesPage() {
       {/* Investigational Disclaimer */}
       <div
         role="region"
-        aria-label="Clinical Decision Support Disclaimer"
+        aria-label="Research disclaimer"
         className="flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-raised/60 p-3.5 text-xs text-text-secondary"
       >
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
         <div className="space-y-0.5 leading-relaxed">
-          <span className="font-semibold text-text-primary">Clinical Decision Support Context: </span>
+          <span className="font-semibold text-text-primary">Research use only: </span>
           Retained cases represent archived AI evaluations for multidisciplinary review and comparative inquiry. Model
-          outputs are intended for investigational decision support and must be confirmed by a board-certified pathologist.
+          outputs are for research only and must be confirmed by a board-certified pathologist.
         </div>
       </div>
 

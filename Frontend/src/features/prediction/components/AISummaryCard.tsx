@@ -89,7 +89,7 @@ export function AISummaryCard({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-text-primary">
-                Clinical Decision Support Summary
+                AI Summary
               </h3>
               <Badge
                 variant="secondary"
