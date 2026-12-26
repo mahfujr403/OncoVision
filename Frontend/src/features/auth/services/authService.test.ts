@@ -91,3 +91,24 @@ test('Sign-in: a real answer from the server still opens a session', async () =>
   assert.deepEqual((await authService.login(ACCOUNTS[0])).user, user);
   assert.deepEqual([...stored.values()], ['a', 'r']);
 });
+
+test('Sign out of all devices: a failure is reported and the session stays', async () => {
+  for (const answer of [refused(500), 'unreachable'] as Reply[]) {
+    stored.clear();
+    reply = { status: 200, data: { success: true, data: { user: {}, access_token: 'a', refresh_token: 'r' } } };
+    await authService.login({ email: 'person@example.org', password: 'right' });
+    const before = [...stored];
+    assert.ok(before.length > 0);
+
+    reply = answer;
+    await assert.rejects(authService.logoutAll());
+    assert.deepEqual([...stored], before);
+  }
+});
+
+test('Sign out of all devices: a success ends the session here too', async () => {
+  reply = { status: 200, data: { success: true, data: { user: {}, access_token: 'a', refresh_token: 'r' } } };
+  await authService.login({ email: 'person@example.org', password: 'right' });
+  await authService.logoutAll();
+  assert.deepEqual([...stored], []);
+});

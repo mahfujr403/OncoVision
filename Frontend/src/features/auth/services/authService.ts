@@ -55,13 +55,9 @@ async function logout(): Promise<void> {
 }
 
 async function logoutAll(): Promise<void> {
-  try {
-    await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT_ALL);
-  } catch {
-    // Ignore backend logout error if offline
-  } finally {
-    clearTokens();
-  }
+  // A failure must reach the user. Otherwise they believe that a lost device is signed out.
+  await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT_ALL);
+  clearTokens();
 }
 
 export const authService = {
