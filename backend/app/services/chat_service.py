@@ -670,7 +670,7 @@ class ChatService:
         else:
             yield {
                 "event": "status",
-                "data": json.dumps({"stage": "retrieving", "message": "Retrieving clinical evidence for this specimen..."}),
+                "data": json.dumps({"stage": "retrieving", "message": "Searching the stored texts for this result..."}),
             }
             try:
                 embedding_service = EmbeddingService(
@@ -782,7 +782,7 @@ class ChatService:
         # 4. Validating event
         yield {
             "event": "status",
-            "data": json.dumps({"stage": "validating", "message": "Validating clinical boundaries and citations..."}),
+            "data": json.dumps({"stage": "validating", "message": "Checking the answer against its sources..."}),
         }
 
         sources = _filter_and_format_sources(
@@ -813,7 +813,7 @@ class ChatService:
         # 6. Completed status event
         yield {
             "event": "status",
-            "data": json.dumps({"stage": "completed", "message": "Clinical verification complete."}),
+            "data": json.dumps({"stage": "completed", "message": "Answer ready."}),
         }
 
         # 7. Emit validated deltas
@@ -969,7 +969,7 @@ class ChatService:
         else:
             yield {
                 "event": "status",
-                "data": json.dumps({"stage": "retrieving", "message": "Retrieving clinical evidence from knowledge base..."}),
+                "data": json.dumps({"stage": "retrieving", "message": "Searching the stored texts..."}),
             }
             try:
                 embedding_service = EmbeddingService(
@@ -1068,7 +1068,7 @@ class ChatService:
         # 4. Validating event
         yield {
             "event": "status",
-            "data": json.dumps({"stage": "validating", "message": "Validating clinical boundaries and citations..."}),
+            "data": json.dumps({"stage": "validating", "message": "Checking the answer against its sources..."}),
         }
 
         sources = _filter_and_format_sources(
@@ -1099,7 +1099,7 @@ class ChatService:
         # 6. Completed status event
         yield {
             "event": "status",
-            "data": json.dumps({"stage": "completed", "message": "Clinical verification complete."}),
+            "data": json.dumps({"stage": "completed", "message": "Answer ready."}),
         }
 
         # 7. Emit validated deltas
