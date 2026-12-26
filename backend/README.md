@@ -552,7 +552,8 @@ To protect Google AI Studio free-tier quotas and prevent abuse, an in-memory sli
 ## Authentication & Authorization
 
 - JWT-based authentication (`HS256`), with separate, explicitly typed access and refresh tokens — a refresh token can never be used where an access token is expected, and vice versa.
-- Access tokens are short-lived (`ACCESS_TOKEN_EXPIRE_MINUTES`, default 15 minutes); refresh tokens are longer-lived (`REFRESH_TOKEN_EXPIRE_DAYS`, default 30 days) and stored server-side as salted hashes, never in plaintext.
+- Access tokens are short-lived (`ACCESS_TOKEN_EXPIRE_MINUTES`, default 120 minutes); refresh tokens are longer-lived (`REFRESH_TOKEN_EXPIRE_DAYS`, default 30 days) and stored server-side as salted hashes, never in plaintext.
+- Every request checks in the database that the session of the access token is still open. Signing out ends the access at once, and so does renewing the session, which gives a new token pair.
 - Passwords are hashed with bcrypt (`BCRYPT_ROUNDS`, default 12).
 - Two roles: `user` (Standard User) and `admin` (Administrator).
 - Every protected endpoint depends on `get_current_active_user`; every admin-only endpoint additionally depends on `require_admin`. Role information is always re-derived from the verified JWT server-side — a client can never elevate its own privileges by sending a role claim.
