@@ -36,3 +36,7 @@ test('the limits shown on the upload page are the limits of the server', () => {
   assert.match(shown, new RegExp(`'${smallest} × ${smallest} px'`))
   assert.match(shown, new RegExp(`'${largest} × ${largest} px'`))
 })
+
+test('the chat box shows no fixed label about the state of the server', () => {
+  assert.doesNotMatch(read('./features/chat/components/ChatInput.tsx'), /Active|bg-success/)
+})
