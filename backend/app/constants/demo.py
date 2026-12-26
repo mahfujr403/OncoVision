@@ -9,7 +9,7 @@ from typing import Any, Final
 # Shown on the website's login card (`DemoCredentials.tsx`).
 LOGIN_CARD_EMAILS: Final[frozenset[str]] = frozenset({"recruiter@gmail.com", "user@gmail.com"})
 
-# Created by `scripts/seed_demo_users.py`, whose passwords are in the public repository.
+# Created by `scripts/seed_demo_users.py`. Its first passwords stay readable in the public Git history.
 SEED_SCRIPT_EMAILS: Final[frozenset[str]] = frozenset(
     {"admin@oncovision.ai", "user@oncovision.ai"}
 )
