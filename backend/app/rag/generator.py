@@ -302,6 +302,24 @@ def check_claim_to_evidence(
     return True, None
 
 
+def normalize_citation_format(text: str) -> str:
+    """Write every reference to a numbered source as [S1].
+
+    The model sometimes writes (S1), [s1] or [Source 1], or puts the reference
+    on a line of its own. This changes only the notation: the source must still
+    exist and must still support the sentence.
+    """
+    source = r"(?:source\s+S?|S)(\d+)"
+    pattern = rf"\[\s*{source}(?:\s*,\s*{source})*\s*\]|\(\s*{source}(?:\s*,\s*{source})*\s*\)"
+
+    def _rewrite(match: re.Match) -> str:
+        return f"[{', '.join(f'S{number}' for number in re.findall(r'[0-9]+', match.group(0)))}]"
+
+    text = re.sub(pattern, _rewrite, text, flags=re.IGNORECASE)
+    # A reference on its own line belongs to the sentence before it
+    return re.sub(r"(?<=\S)\s*\n\s*((?:\[S\d+(?:, S\d+)*\][, \t]*)+)(?=\n|$)", r" \1", text)
+
+
 def validate_and_filter_generated_response(
     raw_response: str,
     source_map: dict[str, RetrievedDocument],
@@ -313,7 +331,7 @@ def validate_and_filter_generated_response(
     Returns:
         (clean_answer, valid_citation_ids, unsupported_count, primary_refusal_reason)
     """
-    lines = raw_response.split("\n")
+    lines = normalize_citation_format(raw_response).split("\n")
     units: list[str] = []
     for line in lines:
         line_str = line.strip()

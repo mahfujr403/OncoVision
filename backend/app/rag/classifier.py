@@ -181,6 +181,7 @@ class QueryScopeClassifier:
             for pat in [
                 r"\b(difference between|different from|differ from|differ\b|versus|vs\.?|compare|distinguish between)\b",
                 r"\bhow (do|are|is)\b.*\b(different|differ)\b",
+                r"\bdistinguish(es)?\b.+\bfrom\b",
                 r"\b(পার্থক্য|তুলনা)\b",
             ]
         ):
