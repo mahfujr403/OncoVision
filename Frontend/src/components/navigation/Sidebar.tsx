@@ -8,7 +8,6 @@ import {
   FileText,
   Bookmark,
   Star,
-  Bell,
   User,
   Settings,
   Users,
@@ -126,11 +125,6 @@ function buildNavGroups(role: ReturnType<typeof useAuth>["role"]): NavGroup[] {
   groups.push({
     label: "System",
     items: [
-      {
-        label: "Notifications",
-        icon: <Bell className="h-4 w-4" />,
-        to: ROUTES.NOTIFICATIONS,
-      },
       {
         label: "Profile",
         icon: <User className="h-4 w-4" />,

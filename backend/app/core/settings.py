@@ -19,7 +19,7 @@ _INSECURE_DEFAULT_JWT_SECRET_KEY = "insecure-development-secret-key-change-me"
 class Settings(BaseSettings):
     """Strongly typed application settings.
 
-    Values are read from environment variables. See `.env.example` for the
+    Values are read from environment variables. See `README.md` for the
     full list of supported variables and their defaults.
     """
 
@@ -39,9 +39,6 @@ class Settings(BaseSettings):
     # Server configuration
     HOST: str = "0.0.0.0"
     PORT: int = 8000
-
-    # API configuration
-    API_PREFIX: str = "/api/v1"
 
     # Logging
     LOG_LEVEL: str = "INFO"
@@ -76,14 +73,6 @@ class Settings(BaseSettings):
     # request. This is priority-driven, never tied to a specific model ID,
     # so new manifest entries never require a code change.
     STARTUP_MODEL_LOAD_LIMIT: int = 3
-
-    # Prediction History retrieval configuration (Phase 5.3, ADR-034)
-    # Internal upper bound on the number of records returned by the
-    # "list my prediction history" endpoint. Not exposed as a client-facing
-    # pagination control -- that begins with Phase 5.4 (History Pagination
-    # & Filtering) -- this value only keeps an unbounded query from being
-    # issued against the database.
-    PREDICTION_HISTORY_LIST_LIMIT: int = 200
 
     # Reporting export configuration (Phase 6.6, ADR-042)
     # Maximum number of Prediction History records a single Reporting
@@ -128,11 +117,8 @@ class Settings(BaseSettings):
     LLM_TEMPERATURE: float = 0.2
 
     # RAG configuration (Phase 11 & Phase 3)
-    RAG_CHUNK_SIZE: int = 500
-    RAG_CHUNK_OVERLAP: int = 50
     RAG_TOP_K: int = 4
     RAG_SIMILARITY_THRESHOLD: float = 0.55
-    RAG_MAX_CONTEXT_CHUNKS: int = 5
     RAG_CANDIDATE_POOL_SIZE: int = 15
 
     # Chat rate limiting (Phase 11)
@@ -173,7 +159,6 @@ class Settings(BaseSettings):
     RAG_GENERATION_TEMPERATURE: float = 0.2
     RAG_GENERATION_MAX_OUTPUT_TOKENS: int = 768
     RAG_GENERATION_TIMEOUT: float = 30.0
-    RAG_GENERATION_MAX_RETRIES: int = 2
 
     # RAG Grounding & Relevance Evaluation configuration (Phase 5.1)
     RAG_MIN_GROUNDING_SIMILARITY: float = 0.75

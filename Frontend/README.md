@@ -98,7 +98,7 @@ The dev server runs on `0.0.0.0:5173` (see `vite.config.ts`; `npm run preview` s
 src/
 ├── api/               # Axios instance, interceptors, envelope unwrap helper,
 │                       # api/services/* (auth, prediction, history, reports, chatService, admin)
-├── components/         # Shared UI primitives (shadcn-style) + navigation + reports
+├── components/         # Shared UI primitives (shadcn-style) + navigation
 ├── constants/          # api.ts (endpoint map), app.ts, roles.ts, routes.ts
 ├── contexts/            # AuthContext (real session state)
 ├── features/            # Feature-scoped code:
@@ -251,7 +251,8 @@ These pages are **kept in the app and clearly labeled**, not deleted —
 each renders a `<DemoDataBanner />` explaining exactly what's missing.
 Do not treat their content as real.
 
-- Benchmark, Comparison, Favorites, Notifications, Saved Cases
+- Favorites, Saved Cases, and part of Comparison
+- Notification preferences in Settings
 - Admin Audit Logs
 - Forgot Password, Reset Password, Verify Email, Change Password (the
   backend has no password-reset, email-verification, or

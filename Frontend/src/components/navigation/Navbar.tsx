@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react"
-import { Link, useNavigate, useLocation } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import {
-  Bell,
   Sun,
   Moon,
   Search,
@@ -165,25 +164,6 @@ export function Navbar({ onMenuClick }: NavbarProps) {
           ) : (
             <Moon className="h-4 w-4" />
           )}
-        </Button>
-
-        {/* Notifications Entry Point */}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          asChild
-          className="relative text-text-secondary hover:text-text-primary"
-          aria-label="View notifications"
-        >
-          <Link to={ROUTES.NOTIFICATIONS}>
-            <div className="relative flex items-center justify-center">
-              <Bell className="h-4 w-4" />
-              <span
-                className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary ring-2 ring-surface"
-                aria-hidden="true"
-              />
-            </div>
-          </Link>
         </Button>
 
         {/* User Profile Dropdown */}

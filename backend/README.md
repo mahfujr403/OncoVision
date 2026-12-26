@@ -65,7 +65,7 @@ OncoVision AI supports:
 - ✅ Retrieval-Augmented Generation (RAG) powered by PostgreSQL `pgvector` (768-dim embeddings via `gemini-embedding-2`)
 - ✅ On-demand and cached AI Clinical Summaries (`POST`/`GET /api/v1/predictions/{id}/summary`)
 - ✅ Contextual Prediction Chat and Platform/Oncology Knowledge Chat with clickable markdown links and structured bullet formatting
-- ✅ In-memory sliding-window rate limiting and bilingual generation support (English & Bangla)
+- ✅ Rate limits for chat, sign-in and registration, and bilingual generation support (English & Bangla)
 - ✅ Dockerized deployment (multi-stage, non-root, healthchecked) targeting Render + Neon PostgreSQL
 - ✅ Centralized exception handling and a consistent global API response envelope
 - ✅ OpenAPI/Swagger documentation for every endpoint
@@ -279,7 +279,7 @@ backend/
 │   ├── constants/                         # Static application constants (tags, prefixes, supported formats)
 │   ├── dependencies/                      # FastAPI DI providers + auth/authorization dependencies
 │   └── lifecycle/                         # Startup (auto-migrations, RAG sync) and shutdown hooks
-├── alembic/                              # Database migrations (0001_auth, 0002_history, 0003_llm_rag)
+├── alembic/                              # Database migrations (0001 to 0005)
 ├── storage/
 │   ├── uploads/                           # Uploaded histopathology images (transient)
 │   ├── reports/                           # Generated PDF reports (transient)
@@ -424,11 +424,11 @@ Currently registered production models (5-class lung/colon histopathology classi
 |---|---|---|---|
 | MobileNetV2 | 1 | Startup | 0.30 |
 | DenseNet121 | 2 | Startup | 0.33 |
-| EfficientNetV2B0 + ResNet50 Feature Fusion | 3 | Lazy | 0.37 |
+| EfficientNetV2B0 + ResNet50 Feature Fusion | 3 | Startup | 0.37 |
 
 Class labels: `Colon Adenocarcinoma`, `Colon Benign Tissue`, `Lung Adenocarcinoma`, `Lung Benign Tissue`, `Lung Squamous Cell Carcinoma`.
 
-`STARTUP_MODEL_LOAD_LIMIT` controls how many top-priority enabled models load eagerly at startup; the rest load lazily on first use.
+`STARTUP_MODEL_LOAD_LIMIT` controls how many top-priority enabled models load eagerly at startup; the rest load lazily on first use. The default is 3, so all three models load at startup.
 
 ### AI Runtime Manager
 
@@ -504,8 +504,9 @@ User Query ──► Query Embedding (gemini-embedding-2, 768-dim)
                      ▼
              pgvector Cosine Distance (<=>)
              SELECT * FROM knowledge_embeddings
-             WHERE 1 - (embedding <=> query_vec) >= 0.7
-             ORDER BY embedding <=> query_vec LIMIT 3;
+             WHERE 1 - (embedding <=> query_vec) >= 0.55
+             ORDER BY embedding <=> query_vec LIMIT 15;
+             (the best 4 are used)
                      │
                      ▼
              Retrieved Knowledge Chunks
@@ -520,7 +521,7 @@ Prompt Assembly (Context + Chat History + User Message) ──► Gemini 3.5 Fla
 
 ### 3. Domain Knowledge Base
 
-The knowledge base is organized under `app/rag/knowledge_base/` into modular Markdown documents:
+The medical texts are in `knowledge_base/oncovision_medical_knowledgebase_v3/`. Texts about the project itself, and older medical ones, are Markdown files under `app/rag/knowledge_base/`:
 
 - **`colon_cancer/`**: Histopathology of adenocarcinoma, benign colonic mucosa, polyp classification, and TNM staging.
 - **`lung_cancer/`**: Adenocarcinoma acinar/papillary patterns, squamous cell carcinoma keratin pearls, and normal alveolar architecture.
@@ -529,7 +530,7 @@ The knowledge base is organized under `app/rag/knowledge_base/` into modular Mar
 - **`platform_info/`**: OncoVision ensemble mechanics (MobileNetV2, DenseNet121, Feature Fusion), confidence calibration, agreement scoring, and operational boundaries.
 - **`developer_info/`**: Verified developer bio, peer-reviewed publications (IEEE ICCIT 2025 on Colon/Lung Cancer Feature Fusion with 100% test accuracy, IEEE QPAIN), verified contact information ([mahfujr403@gmail.com](mailto:mahfujr403@gmail.com)), and portfolio/profiles ([GitHub](https://github.com/mahfujr403), [LinkedIn](https://linkedin.com/in/mahfujr403), [Google Scholar](https://scholar.google.com/citations?user=ssuw-WEAAAAJ&hl=en)).
 
-> **Automatic Ingestion**: On application startup (`app/lifecycle/startup.py`), the backend automatically checks if knowledge base embeddings exist and indexes missing files asynchronously if `GOOGLE_API_KEY` is provided.
+> **Automatic Ingestion**: On application startup (`app/lifecycle/startup.py`), the backend loads new and changed texts in the background and removes old ones, but only if `AUTO_INGEST_ON_STARTUP=true` and `GOOGLE_API_KEY` is set. The default is `false`.
 
 ### 4. AI Clinical Summary Caching
 
@@ -547,7 +548,7 @@ All system prompts (`app/llm/prompts.py`) enforce medical-grade standards:
 
 ### 6. Rate Limiting & Safety
 
-To protect Google AI Studio free-tier quotas and prevent abuse, an in-memory sliding-window rate limiter (`app/llm/rate_limiter.py`) limits requests to **20 requests per hour per user**, returning a structured `429 Too Many Requests` envelope if exceeded.
+To protect Google AI Studio free-tier quotas and prevent abuse, the chat service counts a user's messages in the database and allows **20 per hour**, returning a structured `429 Too Many Requests` envelope if exceeded.
 
 ## Authentication & Authorization
 
@@ -586,7 +587,7 @@ The API is served at `http://localhost:8000`. On startup, the AI Runtime Manager
 
 ## Environment Variables
 
-All configuration is sourced from environment variables (see `.env.example` for the full, current list). Key variables:
+All configuration is sourced from environment variables. This table lists all of them, and a test compares it with `app/core/settings.py`. `.env.example` holds the ones that you may want to change.
 
 | Variable | Description | Default |
 |---|---|---|
@@ -595,18 +596,17 @@ All configuration is sourced from environment variables (see `.env.example` for 
 | `APP_ENV` | Runtime environment (`development` \| `production`) | `development` |
 | `DEBUG` | Enable debug mode | `false` |
 | `HOST` / `PORT` | Bind host/port | `0.0.0.0` / `8000` |
-| `API_PREFIX` | API version prefix | `/api/v1` |
 | `LOG_LEVEL` | Logging level | `INFO` |
 | `MAX_UPLOAD_SIZE` | Max upload size in bytes | `10485760` |
 | `MODEL_STORAGE_PATH` | Local cache path for downloaded model weight files | `storage/models` |
 | `UPLOAD_PATH` / `REPORT_PATH` | Storage paths for uploads / generated reports | `storage/uploads` / `storage/reports` |
 | `MODEL_MANIFEST_PATH` | Path to the Model Manifest JSON file | `app/ml/manifest/models.json` |
-| `STARTUP_MODEL_LOAD_LIMIT` | Number of top-priority enabled models loaded eagerly at startup | `2` |
+| `STARTUP_MODEL_LOAD_LIMIT` | Number of top-priority enabled models loaded eagerly at startup | `3` |
+| `DEFAULT_PREPROCESSING_INPUT_SIZE` | Image side in pixels, used only when no model is enabled | `224` |
 | `IMAGE_MIN_RESOLUTION` / `IMAGE_MAX_RESOLUTION` | Accepted uploaded image width/height bounds, in pixels | `32` / `4096` |
-| `PREDICTION_HISTORY_LIST_LIMIT` | Internal upper bound on unbounded history queries | `200` |
 | `REPORT_EXPORT_MAX_ROWS` | Max history rows per report/analytics/CSV/PDF export | `1000` |
 | `REPORT_EXPORT_MAX_SIZE_BYTES` | Max generated export document size, in bytes | `5242880` |
-| `ALLOWED_ORIGINS` | Comma-separated CORS origins, or `*` | `*` |
+| `ALLOWED_ORIGINS` | Comma-separated CORS origins. `*` is refused in production | `https://oncovision-live.netlify.app` |
 | `DATABASE_URL` | Async PostgreSQL connection string | *(must be set)* |
 | `JWT_SECRET_KEY` | Secret used to sign JWTs | *(must be set to a strong value in production)* |
 | `JWT_ALGORITHM` | JWT signing algorithm | `HS256` |
@@ -618,12 +618,33 @@ All configuration is sourced from environment variables (see `.env.example` for 
 | `LLM_EMBEDDING_MODEL` | Text embedding model name | `gemini-embedding-2` |
 | `LLM_MAX_TOKENS` | Maximum token limit for generation | `512` |
 | `LLM_TEMPERATURE` | Generation sampling temperature | `0.2` |
-| `RAG_CHUNK_SIZE` | Text chunk size for knowledge ingestion | `500` |
-| `RAG_CHUNK_OVERLAP` | Character overlap between chunks | `50` |
-| `RAG_TOP_K` | Number of context documents retrieved per query | `3` |
-| `RAG_SIMILARITY_THRESHOLD` | Minimum cosine similarity threshold (0.0–1.0) | `0.7` |
+| `RAG_TOP_K` | Number of texts given to the assistant for each question | `4` |
+| `RAG_SIMILARITY_THRESHOLD` | Minimum cosine similarity threshold (0.0–1.0) | `0.55` |
+| `RAG_CANDIDATE_POOL_SIZE` | Texts read from the database before the best ones are chosen | `15` |
+| `RAG_MIN_GROUNDING_SIMILARITY` / `RAG_STRONG_GROUNDING_SIMILARITY` | Similarity needed before an answer counts as supported by the texts | `0.75` / `0.82` |
+| `RAG_GENERATION_MODEL` | Model for answers in the knowledge chat | `gemini-3.5-flash-lite` |
+| `RAG_GENERATION_TEMPERATURE` | Sampling temperature in the knowledge chat | `0.2` |
+| `RAG_GENERATION_MAX_OUTPUT_TOKENS` | Maximum answer length in the knowledge chat, in tokens | `768` |
+| `RAG_GENERATION_TIMEOUT` | Seconds to wait for an answer | `30.0` |
+| `RAG_OBSERVABILITY_ENABLED` | Log how each answer was made | `true` |
+| `RAG_LOG_QUERY_CONTENT` | Also log the text of the questions | `false` |
+| `RAG_EMBEDDING_CACHE_ENABLED` | Keep the vectors of recent questions in memory | `true` |
+| `RAG_EMBEDDING_CACHE_MAX_SIZE` / `RAG_EMBEDDING_CACHE_TTL_SECONDS` | Size and lifetime of that cache | `512` / `3600.0` |
+| `KNOWLEDGE_BASE_PATH` | Folder with the medical texts | `knowledge_base/oncovision_medical_knowledgebase_v3` |
+| `AUTO_INGEST_ON_STARTUP` | Load new and changed texts at each start, and remove old ones | `false` |
+| `ADMIN_INGESTION_ENDPOINT_ENABLED` | Let an admin start the loading through the API | `false` |
 | `CHAT_RATE_LIMIT_MAX_REQUESTS`| Max chat requests per window | `20` |
 | `CHAT_RATE_LIMIT_WINDOW_SECONDS`| Chat rate limit window in seconds | `3600` |
+| `CHAT_MAX_MESSAGE_LENGTH` | Longest chat message, in characters | `2000` |
+| `SYSTEM_TEST_LLM_RATE_LIMIT_MAX_REQUESTS` / `SYSTEM_TEST_LLM_RATE_LIMIT_WINDOW_SECONDS` | Limit for the assistant's test address | `5` / `60` |
+| `AUTH_LOGIN_RATE_LIMIT_MAX_REQUESTS` / `AUTH_LOGIN_RATE_LIMIT_WINDOW_SECONDS` | Sign-in tries from one address | `5` / `60` |
+| `AUTH_LOGIN_ACCOUNT_RATE_LIMIT_MAX_REQUESTS` / `AUTH_LOGIN_ACCOUNT_RATE_LIMIT_WINDOW_SECONDS` | Sign-in tries for one account, from all addresses together | `20` / `900` |
+| `AUTH_REGISTER_RATE_LIMIT_MAX_REQUESTS` / `AUTH_REGISTER_RATE_LIMIT_WINDOW_SECONDS` | New accounts from one address | `3` / `3600` |
+| `HSTS_ENABLED` | Tell browsers to use HTTPS only | `true` |
+| `HSTS_MAX_AGE_SECONDS` | How long browsers remember this | `31536000` |
+| `HSTS_INCLUDE_SUBDOMAINS` / `HSTS_PRELOAD` | Options of that header | `true` / `false` |
+
+Render sets `RENDER` by itself. The limits for sign-in, new accounts and the test address are kept in memory, so they start again at each restart. The chat limit is counted in the database.
 
 Supported uploaded image formats for prediction: **JPEG, JPG, PNG, TIFF**.
 
@@ -640,6 +661,10 @@ Migrations live under `alembic/versions/` as a single linear chain (no branching
 | `0001_initial_auth_tables` | `users`, `refresh_tokens` |
 | `0002_prediction_history_table` | `prediction_history` |
 | `0003_llm_rag_integration` | `pgvector` extension, `knowledge_embeddings`, `chat_messages`, `ai_summary` |
+| `0004_rag_metadata_and_hnsw_index` | Source details and a search index for `knowledge_embeddings` |
+| `0005_demo_accounts` | `users.is_demo`, which marks the public demo accounts |
+
+The server applies missing migrations at each start. In production it does not start if that fails.
 
 ## Docker
 
@@ -655,7 +680,7 @@ The image is a multi-stage build (compiler toolchain stays in the builder stage 
 
 ### Docker Compose (backend + local PostgreSQL)
 
-For local development/manual verification, `docker-compose.yml` (at the repository root) runs the backend alongside a disposable PostgreSQL container (`db`, `postgres:16-alpine`, healthchecked so the backend only starts once the database is ready). No additional infrastructure (Redis, Celery, etc.) is introduced — production targets Render (backend) + Neon PostgreSQL (database) directly. This is also how to run the **full stack** (backend + frontend + db) together — see the [root README](../README.md#docker-recommended) for the one-command version.
+For local development/manual verification, `docker-compose.yml` (at the repository root) runs the backend alongside a disposable PostgreSQL container (`db`, `pgvector/pgvector:pg16`, healthchecked so the backend only starts once the database is ready). No additional infrastructure (Redis, Celery, etc.) is introduced — production targets Render (backend) + Neon PostgreSQL (database) directly. This is also how to run the **full stack** (backend + frontend + db) together — see the [root README](../README.md#docker-recommended) for the one-command version.
 
 ```bash
 # from the repository root
