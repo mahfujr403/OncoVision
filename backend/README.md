@@ -449,6 +449,8 @@ Image Upload
    ↓
 Image Validation (format, size, corruption, resolution bounds)
    ↓
+Tissue Check (refuses pictures that do not look like stained tissue)
+   ↓
 Image Preprocessing (manifest-driven — resize, normalize, tensor conversion)
    ↓
 Prediction Engine — sequential per-model inference via the AI Runtime Manager
@@ -465,6 +467,36 @@ Prediction History (persisted after a successful response, never blocking it)
 ```
 
 Every stage has a single responsibility and each is independently testable. A single model's inference failure is recorded and skipped — the response always reports which models succeeded and which failed, along with per-model and total inference timing.
+
+### Tissue Check
+
+The models always answer with one of five classes, even for a picture that is not tissue. So each upload is checked first (`app/ml/preprocessing/tissue_check.py`). A picture that does not look like H&E stained tissue gets status `400` with an explanation. No model runs and nothing is saved.
+
+The check measures 16 numbers about colour and texture and combines them with fixed weights. It needs no extra package and takes about 10 to 40 ms, depending on the size of the picture.
+
+**Fitted on** 385 tissue pictures (250 from [LC25000](https://huggingface.co/datasets/1aurent/LC25000), 135 from [NCT-CRC-HE](https://huggingface.co/datasets/1aurent/NCT-CRC-HE)), 1540 copies of them with changed colours, 1500 photos from [Imagenette](https://github.com/fastai/imagenette), 1100 drawn patterns and 15 pictures of empty slides. No picture is stored in this repository.
+
+**Measured on pictures that were not used for the fitting:**
+
+| Pictures | Result |
+|---|---|
+| 250 LC25000 tissue pictures | 0 refused |
+| 135 NCT-CRC-HE tissue pictures | 0 refused |
+| 175 tissue pictures of other patients (CRC-VAL-HE-7K) | 0 refused |
+| 2425 everyday photos | 43 accepted by mistake (1.8%) |
+| 100 photos recoloured in pink and purple | 10 accepted by mistake |
+| 100 soft pink, purple or other colour clouds | 19 accepted by mistake |
+| 900 other drawn patterns (plain, stripes, boards, text, noise and more) | 4 accepted by mistake |
+
+**Limits**
+
+- LC25000 contains changed copies of the same originals, so its result is probably better than for new slides. The 175 pictures of other patients are the fairest test, but they are colon only.
+- Slides from another laboratory can look different. When the check was fitted on LC25000 alone, it accepted only 63% of the NCT-CRC-HE pictures. The published weights use both sources, and no third source was tested.
+- It does not recognise the organ. Stained tissue from a breast or a kidney passes.
+- Grey pictures are refused, also when they show tissue.
+- The limits of 92% and 80% for an `unknown` result were not measured, because that needs the models.
+
+Set `TISSUE_CHECK_ENABLED=false` to switch the check off.
 
 ## Prediction History
 
@@ -603,6 +635,7 @@ All configuration is sourced from environment variables. This table lists all of
 | `MODEL_MANIFEST_PATH` | Path to the Model Manifest JSON file | `app/ml/manifest/models.json` |
 | `STARTUP_MODEL_LOAD_LIMIT` | Number of top-priority enabled models loaded eagerly at startup | `3` |
 | `DEFAULT_PREPROCESSING_INPUT_SIZE` | Image side in pixels, used only when no model is enabled | `224` |
+| `TISSUE_CHECK_ENABLED` | Refuse pictures that do not look like stained tissue (see [Tissue Check](#tissue-check)) | `true` |
 | `IMAGE_MIN_RESOLUTION` / `IMAGE_MAX_RESOLUTION` | Accepted uploaded image width/height bounds, in pixels | `32` / `4096` |
 | `REPORT_EXPORT_MAX_ROWS` | Max history rows per report/analytics/CSV/PDF export | `1000` |
 | `REPORT_EXPORT_MAX_SIZE_BYTES` | Max generated export document size, in bytes | `5242880` |

@@ -5,6 +5,7 @@ from functools import lru_cache
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.settings import get_settings
 from app.core.upload import UploadValidator
 from app.core.request_metrics import default_request_metrics_collector
 from app.database.database import get_db
@@ -20,6 +21,7 @@ from app.ml.prediction.prediction_engine import PredictionEngine
 from app.ml.prediction.prediction_execution_result import PredictionResultCollector
 from app.ml.prediction.request_builder import PredictionRequestBuilder
 from app.ml.preprocessing.image_preprocessor import ImagePreprocessor
+from app.ml.preprocessing.tissue_check import TissueCheck
 from app.ml.registry.manifest_loader import load_manifest
 from app.ml.registry.model_registry import ModelRegistry
 from app.ml.response.response_builder import PredictionResponseBuilder
@@ -159,8 +161,14 @@ def get_image_preprocessor() -> ImagePreprocessor:
     enabled model is currently registered. `ImagePreprocessor` never
     depends on `AIRuntimeManager`, so this provider stays independent from
     `get_ai_runtime_manager()`/`get_runtime_adapter()`.
+
+    Pictures that do not look like stained tissue are refused here, unless
+    `Settings.TISSUE_CHECK_ENABLED` is off.
     """
-    return ImagePreprocessor(registry=get_model_registry())
+    return ImagePreprocessor(
+        registry=get_model_registry(),
+        tissue_check=TissueCheck() if get_settings().TISSUE_CHECK_ENABLED else None,
+    )
 
 
 @lru_cache

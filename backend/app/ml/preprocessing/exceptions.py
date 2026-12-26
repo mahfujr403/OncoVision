@@ -37,6 +37,19 @@ class UnreadableImageError(PreprocessingError):
         super().__init__(message=message, status_code=status.HTTP_400_BAD_REQUEST)
 
 
+class NotTissueImageError(PreprocessingError):
+    """Raised when the uploaded picture does not look like stained tissue."""
+
+    def __init__(
+        self,
+        message: str = (
+            "This picture does not look like stained tissue, so it was not analysed. "
+            "Please upload a colour image of an H&E stained slide."
+        ),
+    ) -> None:
+        super().__init__(message=message, status_code=status.HTTP_400_BAD_REQUEST)
+
+
 class ImageConversionError(PreprocessingError):
     """Raised when the uploaded image cannot be converted to RGB."""
 

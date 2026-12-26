@@ -283,7 +283,8 @@ _SUPPORTED_EXTENSIONS_LIST = ", ".join(f".{ext}" for ext in sorted(SUPPORTED_EXT
             "description": (
                 "The uploaded file failed centralized upload validation "
                 "(ADR-011): missing file, unsupported type/extension, empty "
-                "file, oversized file, or an unreadable/corrupted image."
+                "file, oversized file, or an unreadable/corrupted image. Also "
+                "returned for a picture that does not look like stained tissue."
             ),
             "content": {
                 "application/json": {
