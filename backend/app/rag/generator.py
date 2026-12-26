@@ -337,7 +337,7 @@ def validate_and_filter_generated_response(
         line_str = line.strip()
         if not line_str:
             continue
-        sub_sents = re.split(r'(?<!\bMd\.)(?<!\bDr\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\bet al\.)(?<!\bMst\.)(?<!\b[A-Z]\.)(?<!^\d\.)(?<!^\d\d\.)(?<=[.!?])\s+(?=[A-Z0-9*#\-])', line_str)
+        sub_sents = re.split(r'(?<!\bMd\.)(?<!\bDr\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bvs\.)(?<!\bet al\.)(?<!\bMst\.)(?<![,.] [A-Z]\.)(?<!^\d\.)(?<!^\d\d\.)(?<=[.!?])\s+(?=[A-Z0-9*#\-])', line_str)
         for s in sub_sents:
             s_clean = s.strip()
             if s_clean:
