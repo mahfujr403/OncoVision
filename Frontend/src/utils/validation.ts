@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Zod would otherwise try to build code from text, which the site's security
+// policy blocks.
+z.config({ jitless: true });
+
 export const emailSchema = z.string().email('Invalid email address');
 
 export const passwordSchema = z

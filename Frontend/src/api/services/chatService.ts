@@ -1,4 +1,4 @@
-import { axiosInstance, unwrap, getAccessToken } from '@/api';
+import { axiosInstance, unwrap, getAccessToken, renewSession } from '@/api';
 import { API_BASE_URL, API_ENDPOINTS } from '@/constants/api';
 import { parseSSEStream, ParsedSSEEvent } from '@/lib/sseParser';
 import type {
@@ -52,24 +52,27 @@ async function executeSSEChatStream(
   const token = getAccessToken();
 
   const url = `${API_BASE_URL}${endpointPath}`;
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Accept': 'text/event-stream',
-  };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
+  const send = (accessToken: string | null) =>
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream',
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      body: JSON.stringify(request),
+      signal,
+    });
 
   let answering = false;
   let finished = false;
 
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(request),
-      signal,
-    });
+    let response = await send(token);
+    if (response.status === 401) {
+      const newToken = await renewSession(token);
+      if (newToken) response = await send(newToken);
+    }
 
     if (!response.ok) {
       let errPayload: any = {};

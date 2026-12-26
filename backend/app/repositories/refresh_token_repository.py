@@ -29,6 +29,25 @@ class RefreshTokenRepository:
         )
         return result.scalar_one_or_none()
 
+    async def get_user_of_open_session(
+        self, session_id: uuid.UUID, user_id: uuid.UUID
+    ) -> User | None:
+        """Return the user while their session is open, or `None` once it has ended.
+
+        A session is the refresh token record that was made with the access
+        token. Signing out, or renewing the session, revokes that record.
+        """
+        result = await self._session.execute(
+            select(User)
+            .join(RefreshToken, RefreshToken.user_id == User.id)
+            .where(
+                RefreshToken.id == session_id,
+                RefreshToken.is_revoked.is_(False),
+                User.id == user_id,
+            )
+        )
+        return result.scalar_one_or_none()
+
     async def list_sign_in_addresses(self, email: str) -> set[str]:
         """Return every address from which the account with `email` has signed in."""
         result = await self._session.execute(
