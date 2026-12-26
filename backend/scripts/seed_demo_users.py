@@ -14,8 +14,12 @@ DATABASE_URL pointing at the target database):
 
     python -m scripts.seed_demo_users
 
-Do NOT run this against a real production database with real user data --
-it is intended for demo/staging deployments only.
+The two passwords above are public. Both accounts are therefore marked
+`is_demo`, which limits the demo admin to demo accounts.
+
+Do NOT run this against the live database: it adds a second public admin
+sign-in and resets both passwords. To give the demo admin accounts to
+manage, run `scripts/seed_sample_accounts.py` instead.
 """
 
 import asyncio
@@ -58,6 +62,7 @@ async def seed_demo_users() -> None:
                 existing.role = account["role"]
                 existing.is_active = True
                 existing.is_verified = True
+                existing.is_demo = True
                 await session.flush()
                 print(f"Updated existing demo account: {account['email']} ({account['role'].value})")
                 continue
@@ -69,6 +74,7 @@ async def seed_demo_users() -> None:
                 role=account["role"],
                 is_active=True,
                 is_verified=True,
+                is_demo=True,
             )
             await users.create(new_user)
             print(f"Created demo account: {account['email']} ({account['role'].value})")

@@ -326,6 +326,7 @@ class PredictionHistoryService:
         page_request: PredictionHistoryPageRequest,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> PredictionHistoryPage:
         """Retrieve one page of history records across every user (Phase 7.4, ADR-036).
 
@@ -351,6 +352,7 @@ class PredictionHistoryService:
             user_id: Optional identifier narrowing results to one user's
                 history. `None` (the default) returns records across
                 every user.
+            demo_only: Leave out records whose owner is not a demo account.
 
         Returns:
             A `PredictionHistoryPage` combining this page's records
@@ -372,8 +374,11 @@ class PredictionHistoryService:
             offset=page_request.offset,
             filters=filters,
             user_id=user_id,
+            demo_only=demo_only,
         )
-        total_records = await self._repository.count_all(filters=filters, user_id=user_id)
+        total_records = await self._repository.count_all(
+            filters=filters, user_id=user_id, demo_only=demo_only
+        )
 
         metadata = PredictionHistoryPageMetadata.from_totals(
             page_request=page_request, total_records=total_records
@@ -390,7 +395,9 @@ class PredictionHistoryService:
 
         return PredictionHistoryPage(items=records, metadata=metadata)
 
-    async def get_history_admin(self, history_id: str) -> PredictionHistory | None:
+    async def get_history_admin(
+        self, history_id: str, demo_only: bool = False
+    ) -> PredictionHistory | None:
         """Retrieve a single history record by ID, regardless of owner (Phase 7.4, ADR-036).
 
         Delegates entirely to `self._repository.get_by_id_unscoped()`.
@@ -401,6 +408,8 @@ class PredictionHistoryService:
 
         Args:
             history_id: Identifier of the history record to retrieve.
+            demo_only: Treat a record whose owner is not a demo account
+                as missing.
 
         Returns:
             The matching `PredictionHistory`, or `None` when no such
@@ -411,7 +420,9 @@ class PredictionHistoryService:
             history_id,
         )
 
-        history = await self._repository.get_by_id_unscoped(history_id=history_id)
+        history = await self._repository.get_by_id_unscoped(
+            history_id=history_id, demo_only=demo_only
+        )
 
         logger.info(
             "Administrative prediction history detail retrieval completed: "

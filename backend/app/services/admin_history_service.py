@@ -46,21 +46,26 @@ class AdminHistoryService:
         page_request: PredictionHistoryPageRequest,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> PredictionHistoryPage:
         """Return one page of prediction history across every user (or one, via `user_id`).
 
         Delegates entirely to `PredictionHistoryService.list_history_admin()`.
         """
         return await self._history_service.list_history_admin(
-            page_request=page_request, filters=filters, user_id=user_id
+            page_request=page_request, filters=filters, user_id=user_id, demo_only=demo_only
         )
 
-    async def get_history(self, history_id: str) -> PredictionHistory | None:
+    async def get_history(
+        self, history_id: str, demo_only: bool = False
+    ) -> PredictionHistory | None:
         """Return a single prediction history record by ID, regardless of owner.
 
         Delegates entirely to `PredictionHistoryService.get_history_admin()`.
         """
-        return await self._history_service.get_history_admin(history_id=history_id)
+        return await self._history_service.get_history_admin(
+            history_id=history_id, demo_only=demo_only
+        )
 
     async def get_user_email(self, user_id: str) -> str:
         """Resolve a single history record owner's email address.

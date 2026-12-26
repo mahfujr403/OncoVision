@@ -19,6 +19,9 @@ class UserResponse(BaseModel):
     role: UserRole
     is_active: bool
     is_verified: bool
+    is_demo: bool = Field(
+        default=False, description="Whether this is a shared demo account or a sample account."
+    )
     avatar_url: str | None = Field(default=None)
     last_login: datetime | None = Field(default=None)
     created_at: datetime

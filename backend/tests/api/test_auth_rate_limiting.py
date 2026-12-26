@@ -42,6 +42,7 @@ def _make_mock_user(email: str = "doctor@oncovision.org") -> User:
         role=UserRole.USER,
         is_active=True,
         is_verified=True,
+        is_demo=False,
         created_at=datetime.now(timezone.utc),
     )
 

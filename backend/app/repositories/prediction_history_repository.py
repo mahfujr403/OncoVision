@@ -58,6 +58,8 @@ from app.history.filters import PredictionHistoryFilter
 from app.history.mapper import PredictionHistoryMapper
 from app.history.prediction_history import PredictionHistory
 from app.models.prediction_history import PredictionHistoryRecord
+from app.models.refresh_token import RefreshToken  # noqa: F401 -- `User` refers to it by name
+from app.models.user import User
 
 logger = get_logger(__name__)
 
@@ -148,6 +150,7 @@ class PredictionHistoryRepository(ABC):
         offset: int,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> list[PredictionHistory]:
         """Return one page of history records across every user, newest first.
 
@@ -155,6 +158,7 @@ class PredictionHistoryRepository(ABC):
         user's records without changing the underlying query shape --
         letting administrative oversight inspect either the full history
         table or one user's own history through the same method.
+        `demo_only` leaves out records whose owner is not marked `is_demo`.
         """
         raise NotImplementedError
 
@@ -162,6 +166,7 @@ class PredictionHistoryRepository(ABC):
         self,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> int:
         """Return the total number of history records matching `filters`/`user_id`.
 
@@ -171,12 +176,15 @@ class PredictionHistoryRepository(ABC):
         """
         raise NotImplementedError
 
-    async def get_by_id_unscoped(self, history_id: str) -> PredictionHistory | None:
+    async def get_by_id_unscoped(
+        self, history_id: str, demo_only: bool = False
+    ) -> PredictionHistory | None:
         """Return a single history record by primary key, regardless of owner.
 
         Unlike `get_by_id()`, performs no `user_id` ownership check --
         reserved for administrative detail retrieval, where the caller's
         authorization has already been established by `require_admin`.
+        With `demo_only`, a real user's record is treated as missing.
         """
         raise NotImplementedError
 
@@ -428,6 +436,7 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
         offset: int,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> list[PredictionHistory]:
         """Return one page of history records across every user, newest first (Phase 7.4, ADR-036).
 
@@ -438,7 +447,7 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
         `_apply_filters()` helper `list_by_user()`/`count_by_user()`
         already use, so all three query paths can never drift out of sync.
         """
-        statement = select(PredictionHistoryRecord)
+        statement = self._apply_demo_scope(select(PredictionHistoryRecord), demo_only)
 
         if user_id is not None:
             owner_id = self._parse_user_id(user_id, operation="admin list retrieval")
@@ -469,6 +478,7 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
         self,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> int:
         """Return the total number of history records matching `filters`/`user_id` (Phase 7.4, ADR-036).
 
@@ -477,7 +487,9 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
         matches what `list_all()` would return across every page for the
         same `filters`/`user_id` pair.
         """
-        statement = select(func.count(PredictionHistoryRecord.id))
+        statement = self._apply_demo_scope(
+            select(func.count(PredictionHistoryRecord.id)), demo_only
+        )
 
         if user_id is not None:
             owner_id = self._parse_user_id(user_id, operation="admin count retrieval")
@@ -500,7 +512,9 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
 
         return total
 
-    async def get_by_id_unscoped(self, history_id: str) -> PredictionHistory | None:
+    async def get_by_id_unscoped(
+        self, history_id: str, demo_only: bool = False
+    ) -> PredictionHistory | None:
         """Return a single history record by primary key, regardless of owner (Phase 7.4, ADR-036).
 
         Identical to `get_by_id()` except no `user_id` predicate is
@@ -518,6 +532,7 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
                 PredictionHistoryRecord.request_id == history_id,
             )
         )
+        statement = self._apply_demo_scope(statement, demo_only)
 
         result = await self._session.execute(statement)
         record = result.scalars().first()
@@ -537,6 +552,14 @@ class SQLAlchemyPredictionHistoryRepository(PredictionHistoryRepository):
         )
 
         return self._mapper.to_domain(record)
+
+    @staticmethod
+    def _apply_demo_scope(statement: Select, demo_only: bool) -> Select:
+        """Limit `statement` to records owned by demo accounts when `demo_only` is set."""
+        if not demo_only:
+            return statement
+        demo_owner_ids = select(User.id).where(User.is_demo.is_(True))
+        return statement.where(PredictionHistoryRecord.user_id.in_(demo_owner_ids))
 
     @staticmethod
     def _parse_user_id(user_id: str, operation: str) -> uuid.UUID | None:

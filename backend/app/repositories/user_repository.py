@@ -66,35 +66,46 @@ class UserRepository:
         await self._session.refresh(user)
         return user
 
-    async def list_users(self, limit: int, offset: int) -> list[User]:
+    async def list_users(self, limit: int, offset: int, demo_only: bool = False) -> list[User]:
         """Return one page of users, newest first (Phase 7.2, ADR-036).
 
         Mirrors the pagination shape already used by
         `PredictionHistoryRepository.list_by_user()` -- ordered,
-        `limit`/`offset`-bounded, and read-only.
+        `limit`/`offset`-bounded, and read-only. `demo_only=True` leaves
+        out every account that is not marked `is_demo`.
         """
-        result = await self._session.execute(
-            select(User).order_by(User.created_at.desc()).limit(limit).offset(offset)
-        )
+        statement = select(User)
+        if demo_only:
+            statement = statement.where(User.is_demo.is_(True))
+        statement = statement.order_by(User.created_at.desc()).limit(limit).offset(offset)
+        result = await self._session.execute(statement)
         return list(result.scalars().all())
 
-    async def count_users(self) -> int:
-        """Return the total number of registered users (Phase 7.2, ADR-036)."""
-        result = await self._session.execute(select(func.count(User.id)))
+    async def count_users(self, demo_only: bool = False) -> int:
+        """Return the number of users `list_users()` would page through (Phase 7.2, ADR-036)."""
+        statement = select(func.count(User.id))
+        if demo_only:
+            statement = statement.where(User.is_demo.is_(True))
+        result = await self._session.execute(statement)
         return result.scalar_one()
 
-    async def count_by_role(self, role: UserRole, active_only: bool = False) -> int:
+    async def count_by_role(
+        self, role: UserRole, active_only: bool = False, exclude_demo: bool = False
+    ) -> int:
         """Return the total number of users with `role` (Phase 7.3, ADR-036).
 
         Used by `AdminUserService` to guard against deactivating the last
         remaining active administrator account. `active_only=True`
         restricts the count to users with `is_active=True`, since an
         already-deactivated administrator does not count as an available
-        administrator.
+        administrator. `exclude_demo=True` leaves out the shared demo
+        administrator, which cannot manage real accounts.
         """
         statement = select(func.count(User.id)).where(User.role == role)
         if active_only:
             statement = statement.where(User.is_active.is_(True))
+        if exclude_demo:
+            statement = statement.where(User.is_demo.is_(False))
         result = await self._session.execute(statement)
         return result.scalar_one()
 

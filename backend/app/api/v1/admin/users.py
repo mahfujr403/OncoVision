@@ -5,7 +5,7 @@ business logic lives here, matching the convention already established
 by `app.api.v1.history.router`. Every route requires administrative
 authorization via `require_admin` (`app.dependencies.auth`):
 unauthenticated callers receive `401`, authenticated non-administrators
-receive `403`.
+receive `403`. The shared demo administrator reaches demo accounts only.
 
 Exposes:
 
@@ -28,7 +28,7 @@ from app.api.v1.admin.examples import (
 from app.api.v1.predictions.examples import AUTHENTICATION_ERROR_EXAMPLE, INTERNAL_ERROR_EXAMPLE
 from app.constants.app import TAG_ADMIN
 from app.core.logging import get_logger
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, sees_demo_data_only
 from app.dependencies.services import get_admin_user_service
 from app.history.pagination import (
     DEFAULT_PAGE,
@@ -80,7 +80,7 @@ router = APIRouter(prefix="/users", tags=[TAG_ADMIN])
     },
 )
 async def list_users(
-    _admin: Annotated[User, Depends(require_admin)],
+    admin: Annotated[User, Depends(require_admin)],
     admin_user_service: Annotated[AdminUserService, Depends(get_admin_user_service)],
     page: Annotated[
         int, Query(ge=1, description="1-indexed page number to retrieve.")
@@ -101,7 +101,9 @@ async def list_users(
         "Admin user list requested: page=%d page_size=%d", page_request.page, page_request.page_size
     )
 
-    users, metadata = await admin_user_service.list_users(page_request=page_request)
+    users, metadata = await admin_user_service.list_users(
+        page_request=page_request, demo_only=sees_demo_data_only(admin)
+    )
 
     items = [UserResponse.model_validate(user) for user in users]
     response_data = AdminUserListResponseSchema(
@@ -143,14 +145,16 @@ async def list_users(
     },
 )
 async def get_user(
-    _admin: Annotated[User, Depends(require_admin)],
+    admin: Annotated[User, Depends(require_admin)],
     admin_user_service: Annotated[AdminUserService, Depends(get_admin_user_service)],
     user_id: Annotated[str, Path(description="Unique identifier of the user to retrieve.")],
 ):
     """Return the complete profile of a single registered user."""
     logger.info("Admin user detail requested: user_id=%s", user_id)
 
-    user = await admin_user_service.get_user(user_id=user_id)
+    user = await admin_user_service.get_user(
+        user_id=user_id, demo_only=sees_demo_data_only(admin)
+    )
 
     return success_response(
         data=UserResponse.model_validate(user).model_dump(mode="json"),
@@ -185,14 +189,14 @@ async def get_user(
     },
 )
 async def activate_user(
-    _admin: Annotated[User, Depends(require_admin)],
+    admin: Annotated[User, Depends(require_admin)],
     admin_user_service: Annotated[AdminUserService, Depends(get_admin_user_service)],
     user_id: Annotated[str, Path(description="Unique identifier of the user to activate.")],
 ):
     """Activate a user account."""
     logger.info("Admin user activation requested: user_id=%s", user_id)
 
-    user = await admin_user_service.activate_user(user_id=user_id)
+    user = await admin_user_service.activate_user(user_id=user_id, acting_user=admin)
 
     response_data = AdminUserStatusChangeResponseSchema(user=UserResponse.model_validate(user))
     return success_response(

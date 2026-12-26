@@ -13,7 +13,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.constants.app import TAG_AUTH
+from app.constants.demo import is_demo_account
 from app.core.config import settings
+from app.core.exceptions import ForbiddenError
 from app.dependencies.auth import get_current_active_user
 from app.dependencies.services import get_auth_service
 from app.llm.rate_limiter import RateLimiter
@@ -222,6 +224,11 @@ async def logout_all(
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ):
     """Log out of all devices by revoking every active refresh token."""
+    if is_demo_account(current_user):
+        # Everyone who tries the demo shares this account.
+        raise ForbiddenError(
+            message="This is a shared demo account. Use the normal sign-out instead."
+        )
     await auth_service.logout_all_devices(current_user.id)
     return success_response(message="Logged out from all devices successfully.")
 
