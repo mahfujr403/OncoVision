@@ -252,7 +252,6 @@ each renders a `<DemoDataBanner />` explaining exactly what's missing.
 Do not treat their content as real.
 
 - Favorites, Saved Cases, and part of Comparison
-- Notification preferences in Settings
 - Admin Audit Logs
 - Forgot Password, Reset Password, Verify Email, Change Password (the
   backend has no password-reset, email-verification, or
