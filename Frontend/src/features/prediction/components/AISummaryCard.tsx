@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/Badge"
 import { Loader } from "@/components/ui/Loader"
 import { ROUTES } from "@/constants/routes"
 import { generatePredictionSummary } from "@/api/services/chatService"
+import { errorMessage } from "@/utils/errorMessage"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -45,10 +46,8 @@ export function AISummaryCard({
       })
       setSummary(resp.summary_text)
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to generate AI summary"
-      setError(msg)
-      toast.error("Could not generate clinical summary. Please try again.")
+      setError(errorMessage(err, "Failed to generate AI summary"))
+      toast.error("Could not generate the summary.")
     } finally {
       setIsLoading(false)
     }

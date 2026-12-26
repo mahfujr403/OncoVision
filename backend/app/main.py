@@ -20,6 +20,7 @@ from app.middleware.metrics import RequestMetricsMiddleware
 from app.middleware.process_time import ProcessTimeMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
+from app.middleware.unhandled_error import UnhandledErrorMiddleware
 from app.utils.response import success_response
 
 DESCRIPTION = "Backend of OncoVision, a research prototype for histopathology image classification"
@@ -77,6 +78,8 @@ def create_application() -> FastAPI:
     # CORSMiddleware MUST be added LAST so that it is the outermost middleware,
     # ensuring all requests (including OPTIONS preflights) and all responses
     # (including 401s, 500s, and unhandled exceptions) receive CORS headers.
+    # The one added FIRST is the innermost: it answers unexpected errors.
+    app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(LoggingMiddleware)
     app.add_middleware(RequestMetricsMiddleware)
