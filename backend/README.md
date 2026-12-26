@@ -4,7 +4,7 @@
 ### Enterprise FastAPI API • TensorFlow Adaptive Ensemble • Google Gemini LLM & pgvector RAG
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.10-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.10-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.x%20Flash--Lite-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
@@ -116,7 +116,7 @@ the Render dashboard rather than shipped as a `.env` file — see
 ## Technology Stack
 
 **Backend**
-- Python 3.10 (Docker runtime) / FastAPI
+- Python 3.11 (Docker runtime) / FastAPI
 - Pydantic v2 & Pydantic Settings
 - SQLAlchemy (async) + Alembic
 - PostgreSQL with `pgvector` extension (Neon in production)
@@ -562,7 +562,7 @@ To protect Google AI Studio free-tier quotas and prevent abuse, an in-memory sli
 
 ### Prerequisites
 
-- Python 3.10+ (Docker image uses 3.10; a local virtualenv on a newer 3.x is also supported)
+- Python 3.11+ (Docker image uses 3.11; a local virtualenv on a newer 3.x is also supported)
 - A PostgreSQL database (e.g. Neon, or the `db` service in `docker-compose.yml`)
 
 ### Setup
