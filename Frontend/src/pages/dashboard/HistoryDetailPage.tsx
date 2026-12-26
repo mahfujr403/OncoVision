@@ -72,7 +72,7 @@ export default function HistoryDetailPage() {
             </Badge>
           </div>
           <p className="text-xs md:text-sm text-text-muted mt-0.5">
-            Archival record of computational pathology evidence, individual model inferences, and specimen telemetry.
+            The saved prediction, with the answer of each model.
           </p>
         </div>
 
@@ -103,7 +103,7 @@ export default function HistoryDetailPage() {
             Research Use Only
           </p>
           <p className="text-text-muted mt-0.5 leading-relaxed">
-            OncoVision AI computational pathology evaluations are provided for research only. Model classifications do not constitute a standalone medical diagnosis and must be interpreted by a certified pathologist in conjunction with complete clinical context.
+            OncoVision AI is a research prototype and is not clinically validated. A prediction is not a diagnosis.
           </p>
         </div>
       </div>
@@ -251,7 +251,7 @@ export default function HistoryDetailPage() {
             )}
           </Card>
 
-          {/* ── AI Clinical Summary & Discussion ── */}
+          {/* ── AI Summary and Discussion ── */}
           <AISummaryCard
             predictionId={record.history_id}
             initialSummary={record.ai_summary}

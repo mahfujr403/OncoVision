@@ -18,7 +18,7 @@ export default function AdminSystemHealthPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle
           title="System Health"
-          description="Live operational telemetry, inference engine state, and backend service monitoring."
+          description="State of the server, the database and the models."
         />
         <div className="flex items-center gap-2">
           {data && <OverallStatusBadge status={data.status} />}
@@ -28,7 +28,7 @@ export default function AdminSystemHealthPage() {
             onClick={() => refetch()}
             disabled={isFetching}
             className="gap-1.5 text-xs"
-            aria-label="Refresh system health telemetry"
+            aria-label="Refresh system health"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -37,7 +37,7 @@ export default function AdminSystemHealthPage() {
       </div>
 
       {isError ? (
-        <ErrorState message="Could not retrieve monitoring telemetry from backend services." onRetry={() => refetch()} />
+        <ErrorState message="Could not load the system status from the server." onRetry={() => refetch()} />
       ) : isLoading || !data ? (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

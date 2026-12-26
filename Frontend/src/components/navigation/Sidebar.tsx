@@ -216,7 +216,7 @@ export function Sidebar({
         <div className="flex items-center gap-3 px-3.5 h-14 border-b border-border shrink-0 bg-surface">
           <BrandLogo
             collapsed={isCollapsed}
-            subtitle="Clinical Intelligence"
+            subtitle="Research prototype"
             className="flex-1 min-w-0"
           />
           {!mobile && (
@@ -241,7 +241,7 @@ export function Sidebar({
         {/* Navigation List */}
         <nav
           className="flex-1 overflow-y-auto py-3 px-2 space-y-4 focus-visible:outline-none"
-          aria-label="Clinical workspace navigation"
+          aria-label="Main navigation"
         >
           {groups.map((group) => (
             <NavGroupSection

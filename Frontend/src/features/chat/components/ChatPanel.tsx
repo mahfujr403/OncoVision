@@ -188,7 +188,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           <ShieldAlert size={14} className="shrink-0 text-accent mt-0.5" aria-hidden="true" />
           <span className="leading-relaxed text-[11px] text-text-muted">
             {isCaseDiscussion
-              ? 'Investigational Case Discussion: Grounded in computational multi-model ensemble pathology results for this specimen. Does not constitute a definitive or primary medical diagnosis.'
+              ? 'For research and learning only. Answers are written by an AI model from this prediction and can be wrong. Not a diagnosis.'
               : 'For research and learning only. Answers are written by an AI model from a stored text collection and can be wrong. Not a substitute for a pathologist.'}
           </span>
         </div>
@@ -294,9 +294,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                               ? 'Model Evidence Query'
                               : 'Histopathology Context'
                             : idx % 4 === 0
-                              ? 'Tissue Diagnostic Query'
+                              ? 'Tissue Types'
                               : idx % 4 === 1
-                                ? 'Clinical Pathology'
+                                ? 'Pathology'
                                 : idx % 4 === 2
                                   ? 'Ensemble Methodology'
                                   : 'Histopathology'}
@@ -344,7 +344,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                     <span className="text-xs font-medium text-text-secondary tracking-wide">
                       {currentStatus?.message ||
                         (isCaseDiscussion
-                          ? 'Analyzing model outputs & formulating clinical explanation…'
+                          ? 'Reading the model results and writing an answer…'
                           : 'Retrieving literature evidence & generating response…')}
                     </span>
                   </div>

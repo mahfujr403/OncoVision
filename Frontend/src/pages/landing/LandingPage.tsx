@@ -337,7 +337,7 @@ export default function LandingPage() {
             </div>
 
             <p className="text-[11px] font-mono text-text-muted pt-2 relative">
-              Investigational Use Only · Designed for Research &amp; Academic Exploration
+              Research prototype · For research and learning only
             </p>
           </div>
         </div>

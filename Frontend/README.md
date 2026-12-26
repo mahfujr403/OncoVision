@@ -1,21 +1,20 @@
 <div align="center">
 
 # 🖥️ OncoVision AI — Frontend
-### React 19 SPA • TypeScript • Vite • Tailwind CSS • shadcn/ui • AI Clinical Assistant
+### React 19 SPA • TypeScript • Vite • Tailwind CSS • shadcn/ui • AI assistant
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Radix%20Primitives-000000?style=for-the-badge&logo=radix-ui&logoColor=white)](https://ui.shadcn.com)
 [![TanStack Query](https://img.shields.io/badge/TanStack%20Query-v5-FF4154?style=for-the-badge&logo=react-query&logoColor=white)](https://tanstack.com/query)
 [![Deployed on Netlify](https://img.shields.io/badge/Deployed%20on-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://oncovision-live.netlify.app/)
 
 </div>
 
-Enterprise-oriented AI-assisted histopathology image analysis platform for
-Lung & Colon Cancer classification and AI Clinical Knowledge Assistant. React 19 + TypeScript frontend, built
-against a real FastAPI backend.
+Website of a research prototype that classifies lung and colon histopathology images and answers questions about
+the result. Built with React 19 and TypeScript, against a real FastAPI backend.
 
 > **Status: live.** Deployed as a free-tier demo on Netlify — see
 > [Deployment (Netlify)](#deployment-netlify). Not clinically validated,
@@ -35,7 +34,7 @@ against a real FastAPI backend.
 - [Docker](#docker)
 - [Deployment (Netlify)](#deployment-netlify)
 - [Backend integration status](#backend-integration-status)
-- [AI Clinical Assistant & LLM Chat Interface](#ai-clinical-assistant--llm-chat-interface)
+- [AI assistant and chat](#ai-assistant-and-chat)
 - [Adding a new backend-integrated feature](#adding-a-new-backend-integrated-feature)
 - [Medical / UX copy discipline](#medical--ux-copy-discipline)
 
@@ -43,12 +42,12 @@ against a real FastAPI backend.
 
 ## Tech stack
 
-- React 19, TypeScript, Vite
-- Tailwind CSS, shadcn/ui (Radix primitives), Framer Motion
+- React 19, TypeScript, Vite 8
+- Tailwind CSS 4, shadcn/ui (Radix primitives), Framer Motion
 - TanStack Query (server state), Axios (HTTP)
 - React Router (client-side routing)
 - React Hook Form + Zod
-- Lucide React (clinical & UI icons), Sonner (toasts), React Dropzone
+- Lucide React (icons), Sonner (toasts), React Dropzone
 - Interactive AI Chat components with word-by-word streaming effect, markdown link parsing, and bilingual support (EN/BN)
 
 No Redux, no additional external state-management library.
@@ -59,7 +58,7 @@ No Redux, no additional external state-management library.
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19 or newer, or 22.12 or newer (needed by Vite 8)
 - The OncoVision AI backend running locally (FastAPI, default
   `http://localhost:8000`) — this frontend has no standalone/offline mode
   for real data; pages backed by the backend will show error/empty states
@@ -89,6 +88,8 @@ The dev server runs on `0.0.0.0:5173` (see `vite.config.ts`; `npm run preview` s
 | `npm run build` | Production build |
 | `npm run preview` | Preview a production build locally |
 | `npm run format` | Format source with oxfmt |
+| `npm test` | Run the tests (needs Node.js 22) |
+| `npx tsc --noEmit` | Check the types |
 
 ---
 
@@ -232,7 +233,7 @@ mirrors. Two tiers:
 | Register / Login / Session restore / Logout / Logout-all | `POST /auth/register`, `/login`, `GET /auth/me`, `POST /auth/logout(-all)` |
 | Predict | `POST /predictions` (multipart) |
 | Prediction History (list + detail) | `GET /predictions/history[/​{id}]` |
-| AI Clinical Summary (generate / retrieve) | `POST /predictions/{id}/summary`, `GET /predictions/{id}/summary` |
+| AI summary (generate / retrieve) | `POST /predictions/{id}/summary`, `GET /predictions/{id}/summary` |
 | AI Prediction Context Chat | `POST /chat/prediction/{prediction_id}` |
 | AI Cancer Knowledge Chat (RAG) | `POST /chat/knowledge`, `GET /chat/history/{conversation_id}` |
 | Reports & Analytics (+ CSV/PDF export) | `GET /reports/analytics`, `/reports/export/csv`, `/reports/export/pdf` |
@@ -253,12 +254,11 @@ Do not treat their content as real.
 
 - Favorites, Saved Cases, and part of Comparison
 - Admin Audit Logs
-- Forgot Password, Reset Password, Verify Email, Change Password (the
-  backend has no password-reset, email-verification, or
-  profile/password-update endpoints today — forms explain this rather than
-  faking success)
-- Profile editing (viewing is real via `GET /auth/me`; there is no
-  profile-update endpoint to save to)
+- Verify Email
+
+Forgot Password, Reset Password and Change Password hold a short explanation only (the
+backend has no password-reset, email-verification, or profile/password-update
+endpoints today). The same goes for profile editing (viewing is real via `GET /auth/me`)
 
 If you add the corresponding backend endpoint later, replace the relevant
 service in `src/api/services/` and remove the `<DemoDataBanner />` from
@@ -281,13 +281,13 @@ that page — the UI shell is already there.
 
 ---
 
-## AI Clinical Assistant & LLM Chat Interface
+## AI assistant and chat
 
 The frontend incorporates an AI assistant powered by Google Gemini and RAG vector retrieval, featuring three core modalities:
 
 ### 1. Cancer Knowledge Chat (`/dashboard/ai-chat`)
 
-- **Interactive Oncology Assistant**: Accessible from the sidebar ("Cancer Knowledge Chat"). Powered by the backend `POST /api/v1/chat/knowledge` endpoint.
+- **Oncology questions**: Accessible from the sidebar ("Cancer Knowledge Chat"). Powered by the backend `POST /api/v1/chat/knowledge` endpoint.
 - **RAG-Grounded Context**: Queries retrieve semantic embeddings from the curated knowledge base (colon/lung pathology, H&E staining, platform architecture, developer publications).
 - **Suggestion Chips**: Quick-start prompt chips for common inquiries (e.g. *"What is adenocarcinoma?"*, *"Explain H&E staining"*, *"Tell me about the developer & research papers"*).
 - **Bilingual Switcher**: Toggle button between English (`EN`) and Bengali (`BN` / বাংলা) for locale-tailored responses.
@@ -296,11 +296,11 @@ The frontend incorporates an AI assistant powered by Google Gemini and RAG vecto
 ### 2. Prediction Context Chat (`/dashboard/prediction-chat/:predictionId`)
 
 - **Anchored Case Discussion**: Accessible directly from any prediction result or history detail page via the "Chat About Prediction" button.
-- **Pre-Loaded Clinical Context**: Displays a header badge with the case's predicted class, calibrated confidence percentage, and model agreement status.
-- **Initial Digest**: Automatically calls `generatePredictionSummary` on first mount to populate the chat with a concise clinical digest.
-- **Follow-up Q&A**: Users can ask specific questions regarding why a certain model voted as it did, cellular morphology characteristics, or relevant clinical guidelines.
+- **Context**: Displays a header badge with the predicted class, confidence percentage, and model agreement status.
+- **Initial Digest**: Automatically calls `generatePredictionSummary` on first mount to populate the chat with a short summary.
+- **Follow-up Q&A**: Users can ask about the class probabilities, how far the models agree, or terms used in the answer.
 
-### 3. Embedded AI Clinical Summary Card (`AISummaryCard`)
+### 3. AI Summary Card (`AISummaryCard`)
 
 - **Component**: Located in `src/features/prediction/components/AISummaryCard.tsx`, embedded on `HistoryDetailPage`.
 - **Cached Display**: Displays existing `record.ai_summary` from PostgreSQL cache instantly without regenerating.
@@ -309,7 +309,7 @@ The frontend incorporates an AI assistant powered by Google Gemini and RAG vecto
 
 ### 4. Chat UI Features & UX Polish
 
-- **Word-by-Word Streaming Animation**: Assistant messages render with a smooth typewriter streaming effect to provide real-time visual feedback.
+- **Word-by-Word Streaming Animation**: Assistant messages appear word by word.
 - **Clickable Markdown Links**: Links in AI responses (such as developer GitHub, LinkedIn, Google Scholar, portfolio, or mailto links) are parsed and rendered as styled, clickable interactive links (`[Label](URL)`).
 - **Structured Bullet Formatting**: Bullet points (`*` or `-`) are parsed into clean, spaced list items for high readability.
 - **Visual Distinction**: User messages render in high-contrast indigo bubbles; AI assistant messages render in sleek card containers with the custom OncoVision pulse icon.
@@ -338,5 +338,5 @@ Follow the existing pattern rather than starting from UI assumptions:
 
 Never imply definitive diagnosis. Use "AI Prediction", "Predicted Class",
 "Model Confidence", "Model Agreement", "AI-assisted analysis" — never
-"Diagnosis confirmed" or similar. This is a decision-support, research-
-oriented platform, not a diagnostic device.
+"Diagnosis confirmed" or similar. This is a research prototype, not a
+diagnostic device.

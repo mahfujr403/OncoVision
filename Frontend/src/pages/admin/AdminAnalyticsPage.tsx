@@ -35,7 +35,7 @@ export default function AdminAnalyticsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle
           title="Platform Analytics"
-          description="Operational telemetry, platform inference volume, and histopathological classification evidence."
+          description="Number of users and predictions, and how the predicted classes are spread."
         />
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="font-mono text-xs px-2.5 py-1">

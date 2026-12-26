@@ -16,6 +16,7 @@ const BANNED: [string, RegExp][] = [
   ['clinical use', /decision.support|oncological (practice|screening)/i],
   ['a protocol or evidence that does not exist', /protocol \d|reproducible evidence/i],
   ['peer review of the chat texts', /peer-reviewed/i],
+  ['a clinical tool (it is a research prototype)', /clinical (intelligence|knowledge|assistant|summary|findings|interpretation|inference|cases|inquiry)|tumor board|patient EHR/i],
 ]
 
 for (const [claim, words] of BANNED) {
@@ -40,3 +41,12 @@ test('the limits shown on the upload page are the limits of the server', () => {
 test('the chat box shows no fixed label about the state of the server', () => {
   assert.doesNotMatch(read('./features/chat/components/ChatInput.tsx'), /Active|bg-success/)
 })
+
+for (const file of ['README.md', 'backend/README.md', 'Frontend/README.md']) {
+  test(`${file} gives no accuracy figure and does not sell the project as a clinical product`, () => {
+    const text = read(`../../${file}`)
+    assert.doesNotMatch(text, /\b99\.\d+ ?%|\b100% (test )?accuracy/i)
+    assert.doesNotMatch(text, /enterprise|medical-grade|clinical (assistant|knowledge|summar|intelligence|report)|for clinicians|lets clinicians/i)
+    assert.match(text, /not clinically validated/i)
+  })
+}

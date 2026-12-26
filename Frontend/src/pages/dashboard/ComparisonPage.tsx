@@ -130,7 +130,7 @@ export default function ComparisonPage() {
             )}
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Compare available inference architectures and their observed prediction behavior across clinical evaluations.
+            Compare how the models answered for the same picture.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -152,14 +152,13 @@ export default function ComparisonPage() {
       {/* Investigational Research Disclaimer Banner */}
       <div
         role="region"
-        aria-label="Investigational Disclaimer"
+        aria-label="Research disclaimer"
         className="flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-raised/60 p-3.5 text-xs text-text-secondary"
       >
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
         <div className="space-y-0.5 leading-relaxed">
-          <span className="font-semibold text-text-primary">Investigational Evaluation Context: </span>
-          Model comparisons report observed architecture predictions, posterior confidence scores, and cross-model agreement distributions.
-          Comparative metrics do not establish clinical superiority or standalone diagnostic effectiveness.
+          <span className="font-semibold text-text-primary">Research use only: </span>
+          This page shows what each model answered, its confidence, and how far the models agree. It does not show which model is right more often.
         </div>
       </div>
 
@@ -397,7 +396,7 @@ export default function ComparisonPage() {
 
                 {filteredPredictions.length === 0 ? (
                   <Card className="p-8 text-center text-xs text-text-muted">
-                    No individual model predictions were recorded for this case. Individual predictions require the pipeline to run with model telemetry enabled.
+                    No individual model predictions were recorded for this case. They are saved only if they were requested with the prediction.
                   </Card>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

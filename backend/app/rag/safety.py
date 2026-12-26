@@ -78,7 +78,7 @@ CLASSIFIER_BOUNDARY_GUIDANCE = (
 )
 
 VISUAL_EVIDENCE_BOUNDARY_GUIDANCE = (
-    "The OncoVision assistant is a text-based clinical knowledge assistant and does not receive "
+    "The OncoVision assistant is a text-based assistant and does not receive "
     "or inspect slide pixels, visual embeddings, or interpretability heatmaps. "
     "Do not claim direct visual observation of microscopic structures in the slide (e.g., 'the slide shows glandular differentiation'), "
     "and do not infer visual contents from filenames. "

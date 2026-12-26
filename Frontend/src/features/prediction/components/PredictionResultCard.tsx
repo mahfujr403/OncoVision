@@ -318,7 +318,7 @@ export function PredictionResultCard({
           <div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-text-muted uppercase tracking-wider">
               <Cpu className="h-4 w-4 text-text-muted" aria-hidden="true" />
-              <span>Inference Telemetry</span>
+              <span>Timing</span>
             </div>
             <Badge
               variant={

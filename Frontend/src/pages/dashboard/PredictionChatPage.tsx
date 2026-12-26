@@ -62,7 +62,7 @@ export default function PredictionChatPage() {
             content:
               language === 'bn'
                 ? `এই কেস আইডি (${predictionId.slice(0, 8)}) সংক্রান্ত প্রিডিকশন হিস্ট্রি রেকর্ড সার্ভারে পাওয়া যায়নি। তবে আপনি ফুসফুস ও কোলন হিস্টোপ্যাথলজিক্যাল প্যাটার্ন, টিস্যু ক্লাসিফিকেশন বা সাধারণ প্যাথলজি বিষয়াবলী নিয়ে যে কোনো প্রশ্ন করতে পারেন।`
-                : `The evaluation record for case ID (${predictionId.slice(0, 8)}) was not found on the server or has expired. You can still discuss general histopathological classification criteria, cellular morphology, or clinical biomarkers.`,
+                : `The evaluation record for case ID (${predictionId.slice(0, 8)}) was not found on the server or has expired. You can still discuss general questions about histopathology.`,
             created_at: new Date().toISOString(),
             isLiveStream: false,
           };

@@ -112,7 +112,7 @@ export default function FavoritesPage() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Cases marked for quick access and repeated clinical review.
+            Cases marked for quick access.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -137,14 +137,13 @@ export default function FavoritesPage() {
       {/* Investigational Disclaimer */}
       <div
         role="region"
-        aria-label="Clinical Review Context"
+        aria-label="Research disclaimer"
         className="flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-raised/60 p-3.5 text-xs text-text-secondary"
       >
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
         <div className="space-y-0.5 leading-relaxed">
-          <span className="font-semibold text-text-primary">Clinical Review Context: </span>
-          Favorite cases are highlighted for teaching collections, tumor board discussion, or longitudinal comparison.
-          Favoriting does not alter diagnostic classifications or clinical priority within the patient EHR.
+          <span className="font-semibold text-text-primary">Research use only: </span>
+          Marking a case as a favorite only makes it easier to find. It does not change the prediction.
         </div>
       </div>
 
@@ -221,7 +220,7 @@ export default function FavoritesPage() {
           <EmptyState
             icon={<Star className="h-8 w-8 text-text-muted" />}
             title="No favorite cases marked"
-            description="Star any case from your saved cases or prediction history to pin it here for rapid clinical retrieval."
+            description="Star any case from your saved cases or prediction history to pin it here so that you find it quickly."
             action={{
               label: 'Browse Saved Cases',
               onClick: () => navigate(ROUTES.SAVED_CASES),
