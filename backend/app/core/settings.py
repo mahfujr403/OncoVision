@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     # at least one enabled model, its manifest-defined `input_size` is used
     # instead -- this value never overrides the manifest.
     DEFAULT_PREPROCESSING_INPUT_SIZE: int = 224
+    # Refuse pictures that do not look like stained tissue before any model runs.
+    TISSUE_CHECK_ENABLED: bool = True
 
     # AI runtime configuration
     # Number of enabled models, taken in ascending priority order, that the
