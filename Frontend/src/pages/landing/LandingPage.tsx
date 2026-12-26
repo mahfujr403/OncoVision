@@ -160,7 +160,7 @@ export default function LandingPage() {
                 <div className="flex items-center gap-2">
                   <Microscope className="h-4 w-4 text-primary" />
                   <span className="text-xs font-semibold uppercase tracking-wider text-text-muted font-mono">
-                    Sample Histopathology Finding
+                    Example of a result
                   </span>
                 </div>
                 <Badge variant="lungAca" className="text-xs">
@@ -171,13 +171,11 @@ export default function LandingPage() {
               <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                 <div className="p-3 rounded-lg bg-surface-raised/60 border border-border-subtle space-y-0.5">
                   <span className="text-[10px] text-text-muted uppercase block">Confidence</span>
-                  <span className="text-lg font-bold text-text-primary tabular-nums">98.6%</span>
-                  <span className="text-[10px] text-text-muted block">Ensemble weighted</span>
+                  <span className="text-text-secondary block">The weighted score of the models</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface-raised/60 border border-border-subtle space-y-0.5">
-                  <span className="text-[10px] text-text-muted uppercase block">Concordance</span>
-                  <span className="text-lg font-bold text-text-secondary tabular-nums">100%</span>
-                  <span className="text-[10px] text-text-muted block">3 of 3 models agreed</span>
+                  <span className="text-[10px] text-text-muted uppercase block">Agreement</span>
+                  <span className="text-text-secondary block">How many models chose the same class</span>
                 </div>
               </div>
 

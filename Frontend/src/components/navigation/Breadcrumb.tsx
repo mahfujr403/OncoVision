@@ -7,7 +7,7 @@ const ROUTE_LABELS: Record<string, string> = {
   predict: "New Prediction",
   history: "Prediction History",
   comparison: "Model Comparison",
-  benchmark: "Clinical Benchmark",
+  benchmark: "Model Evaluation",
   reports: "Reports",
   "saved-cases": "Saved Cases",
   favorites: "Favorites",
