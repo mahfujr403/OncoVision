@@ -200,7 +200,7 @@ export default function AIChatPage() {
         toast.info('Generation cancelled.');
       } else {
         const errText =
-          error?.message || 'The clinical knowledge assistant encountered an error. Please retry.';
+          error?.message || 'The assistant met an error. Please retry.';
         toast.error(errText);
       }
     } finally {

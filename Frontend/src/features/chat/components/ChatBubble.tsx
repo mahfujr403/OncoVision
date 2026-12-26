@@ -224,7 +224,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       transition={{ duration: 0.2 }}
       className={cn('flex w-full mb-4.5', isUser ? 'justify-end' : 'justify-start')}
       role="article"
-      aria-label={isUser ? 'Your inquiry' : 'Clinical Assistant response'}
+      aria-label={isUser ? 'Your inquiry' : 'Assistant response'}
     >
       <div className={cn('flex max-w-[88%] md:max-w-[80%] gap-3', isUser ? 'flex-row-reverse' : 'flex-row')}>
         {/* Avatar */}
@@ -252,7 +252,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             <div className="flex items-center gap-1.5 px-0.5 mb-0.5">
               <span className="text-[11px] font-semibold text-text-secondary flex items-center gap-1">
                 <Brain className="w-3 h-3 text-primary" aria-hidden="true" />
-                Clinical Knowledge Assistant
+                AI assistant
               </span>
               <span className="text-[10px] text-text-muted/60">•</span>
               <span className="text-[10px] text-text-muted font-mono">Evidence-Oriented</span>

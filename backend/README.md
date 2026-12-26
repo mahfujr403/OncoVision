@@ -1,21 +1,21 @@
 <div align="center">
 
 # 🧬 OncoVision AI — Backend
-### Enterprise FastAPI API • TensorFlow Adaptive Ensemble • Google Gemini LLM & pgvector RAG
+### FastAPI • TensorFlow Lite ensemble • Google Gemini and pgvector
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.10-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
+[![TensorFlow Lite](https://img.shields.io/badge/TensorFlow%20Lite-2.14-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://tensorflow.org)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.x%20Flash--Lite-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
 [![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com)
 [![Live API](https://img.shields.io/badge/Live%20API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://oncovision-backend-mp8n.onrender.com/docs)
 
 </div>
 
-Enterprise-grade AI Medical Imaging Platform backend for Lung & Colon Cancer Histopathology Image Classification, built with FastAPI, PostgreSQL, and TensorFlow/Keras.
+Backend of a research prototype that classifies lung and colon histopathology images. Built with FastAPI, PostgreSQL and TensorFlow Lite. **Not clinically validated.**
 
-> **Current status: live.** All planned backend subsystems are implemented: authentication, AI model infrastructure, the prediction pipeline, prediction history, reporting, administration, monitoring, and Gemini LLM + RAG. It is deployed live on **Render's free plan** as a demo (see [Live Deployment](#live-deployment-render--neon--hugging-face-hub) below) — not as a production-grade, clinically validated system.
+> **Current status: live.** It covers authentication, AI model infrastructure, the prediction pipeline, prediction history, reporting, administration, monitoring, and Gemini LLM + RAG. It is deployed live on **Render's free plan** as a demo (see [Live Deployment](#live-deployment-render--neon--hugging-face-hub) below) — not as a production-grade, clinically validated system.
 
 📄 See also: [Project README](../README.md) · [Frontend README](../Frontend/README.md)
 
@@ -56,14 +56,14 @@ OncoVision AI supports:
 - ✅ Centralized Model Manifest & Registry (Hugging Face Hub–backed, checksum-verified)
 - ✅ Memory-aware, fault-tolerant AI Runtime Manager (hybrid startup/lazy loading)
 - ✅ Per-model AI inference (Prediction Engine) — sequential execution to bound peak memory
-- ✅ Adaptive weighted ensemble prediction with confidence calibration and agreement scoring
-- ✅ Immutable, append-only, user-scoped Prediction History with pagination, filtering, and detail retrieval
+- ✅ Weighted ensemble prediction with agreement scoring
+- ✅ Append-only, user-scoped Prediction History with pagination, filtering, and detail retrieval
 - ✅ Prediction Analytics, CSV export, and PDF report generation
 - ✅ Administration: user management, prediction/history oversight, system status
 - ✅ Runtime/application/database monitoring, isolated from the core prediction pipeline
 - ✅ Google Gemini 3.x Flash-Lite LLM orchestration with model fallback cascade and quota exhaustion resilience
 - ✅ Retrieval-Augmented Generation (RAG) powered by PostgreSQL `pgvector` (768-dim embeddings via `gemini-embedding-2`)
-- ✅ On-demand and cached AI Clinical Summaries (`POST`/`GET /api/v1/predictions/{id}/summary`)
+- ✅ On-demand and cached AI summaries (`POST`/`GET /api/v1/predictions/{id}/summary`)
 - ✅ Contextual Prediction Chat and Platform/Oncology Knowledge Chat with clickable markdown links and structured bullet formatting
 - ✅ Rate limits for chat, sign-in and registration, and bilingual generation support (English & Bangla)
 - ✅ Dockerized deployment (multi-stage, non-root, healthchecked) targeting Render + Neon PostgreSQL
@@ -121,11 +121,11 @@ the Render dashboard rather than shipped as a `.env` file — see
 - SQLAlchemy (async) + Alembic
 - PostgreSQL with `pgvector` extension (Neon in production)
 - PyJWT + Passlib/bcrypt
-- TensorFlow / Keras (2.10)
-- NumPy, OpenCV/Pillow
+- TensorFlow Lite runtime (2.14)
+- NumPy, Pillow
 - Hugging Face Hub (model storage/download)
 - ReportLab (PDF generation)
-- Google GenAI SDK (`google-genai` 1.x)
+- Google GenAI SDK (`google-genai` 2.x)
 - Gemini 3.5 Flash-Lite & Gemini Embedding 2 (`gemini-embedding-2`)
 
 **Deployment**
@@ -156,7 +156,7 @@ The backend follows layered Clean Architecture with fully isolated Machine Learn
                            │                    │                    │
             ┌──────────────┴─────────┐          │          ┌─────────┴──────────────┐
             ▼                        ▼          │          ▼                        ▼
-      Auth & Admin            Predictions       │     Clinical Chat          AI Summaries
+      Auth & Admin            Predictions       │         Chat               AI Summaries
      (/auth, /admin)         (/predictions)     │        (/chat)       (/predictions/{id}/summary)
             │                        │          │          │                        │
             ▼                        ▼          │          └───────────┬────────────┘
@@ -167,7 +167,7 @@ The backend follows layered Clean Architecture with fully isolated Machine Learn
             │                      ▼            │             └────────┬────────┘
             │             ┌──────────────────┐  │                      │
             │             │AI Runtime Manager│  │         ┌────────────┴────────────┐
-            │             │(TensorFlow Owner)│  │         ▼                         ▼
+            │             │(Owns the models) │  │         ▼                         ▼
             │             └────────┬─────────┘  │  RAGRetriever (pgvector)    GeminiClient
             │                      │            │  (Cosine Distance `<=>`)  (GenAI SDK 3.x)
             │             ┌────────┴─────────┐  │         │                         │
@@ -176,12 +176,12 @@ The backend follows layered Clean Architecture with fully isolated Machine Learn
             │                      │            │  knowledge_embeddings      Google Gemini
             │                      ▼            │     (768-dim)             (Flash-Lite/Flash)
             │             ┌──────────────────┐  │
-            │             │Adaptive Ensemble ├──┤
+            │             │Weighted Ensemble ├──┤
             │             └────────┬─────────┘  │
             │                      │            │
             │                      ▼            │
             │             ┌──────────────────┐  │
-            │             │Confidence Calib. ├──┤
+            │             │Confidence Score  ├──┤
             │             └────────┬─────────┘  │
             │                      │            │
             │                      ▼            │
@@ -202,11 +202,11 @@ The backend follows layered Clean Architecture with fully isolated Machine Learn
 Key architectural rules enforced throughout the codebase (see the project's Architecture Decision Records):
 
 - Routers never contain business logic; business logic lives in Services. Database access lives only in Repositories.
-- Only `AIRuntimeManager` may instantiate TensorFlow model objects. Every other component — including the Prediction Engine — only ever consumes already-loaded instances through it.
+- Only `AIRuntimeManager` may create model objects. Every other component — including the Prediction Engine — only ever consumes already-loaded instances through it.
 - No model path, weight, label, or preprocessing setting is ever hardcoded; everything is sourced from the Model Manifest (`app/ml/manifest/models.json`).
 - The Prediction Engine produces only individual, per-model predictions and never performs ensemble voting; that is the Adaptive Ensemble Engine's responsibility.
 - A single model failing to download, load, or infer never takes down the service — prediction continues using every model that succeeded.
-- Prediction History is immutable and append-only; no code path modifies an existing record.
+- Prediction History is append-only. The only later change to a record is its saved AI summary.
 - Reporting, Analytics, CSV/PDF export, Administration, and Monitoring are all read-only with respect to AI inference — none of them execute predictions or load models.
 - Every user-facing history/analytics/reporting operation is scoped to the authenticated user at the database query itself; ownership can never be bypassed via a filter or identifier.
 - Administrative endpoints require server-side–enforced `Administrator` privileges; client-provided role claims are never trusted on their own — authorization is re-derived from the verified JWT on every request.
@@ -387,21 +387,21 @@ Every admin endpoint requires a valid access token belonging to a user with the 
 
 Monitoring is strictly read-only, reuses existing runtime and prediction statistics rather than recalculating them, and a monitoring failure never affects prediction, history, or reporting requests.
 
-### AI Clinical Chat (`/chat`)
+### AI Chat (`/chat`)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | POST | `/chat/knowledge` | access token | RAG-powered interactive oncology and platform knowledge Q&A |
-| POST | `/chat/prediction/{prediction_id}` | access token | Contextual clinical chat explaining specific histopathology findings and model consensus |
+| POST | `/chat/prediction/{prediction_id}` | access token | Chat about one prediction and how far the models agree |
 | GET | `/chat/history/{conversation_id}` | access token | Retrieve multi-turn chat message history for an active conversation |
 
 Accepts JSON payloads with `message`, optional `conversation_id`, and `language` (`en` or `bn`). Answers are strictly formatted using concise bullet points and clickable markdown links. Rate limited to 20 requests per hour per user.
 
-### AI Clinical Summary (`/predictions/{prediction_id}/summary`)
+### AI Summary (`/predictions/{prediction_id}/summary`)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/predictions/{prediction_id}/summary` | access token | Generate or retrieve cached 2-3 sentence clinical digest for a prediction |
+| POST | `/predictions/{prediction_id}/summary` | access token | Generate or retrieve cached 2-3 sentence summary of a prediction |
 | GET | `/predictions/{prediction_id}/summary` | access token | Retrieve existing cached AI summary without regeneration |
 
 Summaries are stored on the `prediction_history.ai_summary` column for rapid subsequent retrieval and zero extra LLM token usage on repeated views.
@@ -410,15 +410,15 @@ Summaries are stored on the `prediction_history.ai_summary` column for rapid sub
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/system/test-llm` | none | Diagnostic utility inspecting available Google Gemini models and verifying latency |
+| GET | `/system/test-llm` | administrator | Diagnostic utility inspecting available Google Gemini models and verifying latency |
 
 ## AI Model Infrastructure
 
 ### Model Manifest & Registry
 
-Every production model is declared once in `app/ml/manifest/models.json` (id, version, framework, Hugging Face repository, filename, SHA-256 checksum, input size, class labels, ensemble weight, loading priority, enabled flag). `ModelRegistry` provides validated, read-only access to this data; nothing else in the codebase hardcodes model metadata.
+Every model is declared once in `app/ml/manifest/models.json` (id, version, framework, Hugging Face repository, filename, SHA-256 checksum, input size, class labels, ensemble weight, loading priority, enabled flag). `ModelRegistry` provides validated, read-only access to this data; nothing else in the codebase hardcodes model metadata.
 
-Currently registered production models (5-class lung/colon histopathology classifier):
+Currently registered models (5-class lung/colon histopathology classifier):
 
 | Model | Priority | Loading Strategy | Ensemble Weight |
 |---|---|---|---|
@@ -432,7 +432,7 @@ Class labels: `Colon Adenocarcinoma`, `Colon Benign Tissue`, `Lung Adenocarcinom
 
 ### AI Runtime Manager
 
-`AIRuntimeManager` is a process-wide singleton and the only component allowed to create TensorFlow model instances. It downloads (via Hugging Face Hub), checksum-verifies, caches, and loads models per the hybrid strategy above; tracks per-model lifecycle state (`registered → downloading → downloaded → loading → ready | failed | disabled`); and continues operating even if individual models fail to load or download — availability is prioritized over prediction completeness, per the memory-constrained (Render Free) deployment target.
+`AIRuntimeManager` is a process-wide singleton and the only component allowed to create model instances. It downloads (via Hugging Face Hub), checksum-verifies, caches, and loads models per the hybrid strategy above; tracks per-model lifecycle state (`registered → downloading → downloaded → loading → ready | failed | disabled`); and continues operating even if individual models fail to load or download — availability is prioritized over prediction completeness, per the memory-constrained (Render Free) deployment target.
 
 ### Model Storage & Caching
 
@@ -455,9 +455,9 @@ Image Preprocessing (manifest-driven — resize, normalize, tensor conversion)
    ↓
 Prediction Engine — sequential per-model inference via the AI Runtime Manager
    ↓
-Adaptive Weighted Voting — 3 models → adaptive ensemble; 2 → weighted; 1 → single-model; 0 → failure
+Weighted Voting — uses every model that answered, with the weights above; none → failure
    ↓
-Confidence Calibration — winning class, calibrated confidence, agreement ratio
+Confidence — winning class, its share of the weighted votes, agreement ratio
    ↓
 Final Prediction Builder
    ↓
@@ -467,6 +467,8 @@ Prediction History (persisted after a successful response, never blocking it)
 ```
 
 Every stage has a single responsibility and each is independently testable. A single model's inference failure is recorded and skipped — the response always reports which models succeeded and which failed, along with per-model and total inference timing.
+
+**About the score:** the code and the API call it `calibrated_confidence`, but it is only normalised. It is the winning class's share of the weighted votes. No calibration against real outcomes was done, so 90% does not mean that 9 of 10 such answers are right.
 
 ### Tissue Check
 
@@ -500,15 +502,15 @@ Set `TISSUE_CHECK_ENABLED=false` to switch the check off.
 
 ## Prediction History
 
-Prediction History is **immutable, append-only, and user-scoped**. It is completely independent from the AI inference pipeline: no history operation ever loads a model, runs inference, or recalculates a prediction. History persistence happens only after a prediction request has already completed successfully, and a persistence failure is logged but never fails the originating prediction response.
+Prediction History is **append-only and user-scoped**. Only the AI summary is added to a record later. It is completely independent from the AI inference pipeline: no history operation ever loads a model, runs inference, or recalculates a prediction. History persistence happens only after a prediction request has already completed successfully, and a persistence failure is logged but never fails the originating prediction response.
 
 ## Reporting
 
-The Reporting subsystem — Prediction Analytics, CSV export, and PDF export — is built entirely on top of immutable Prediction History and is read-only with respect to the rest of the system: it never invokes AI inference and never modifies history. Reports and analytics are generated dynamically on each request rather than persisted.
+The Reporting subsystem — Prediction Analytics, CSV export, and PDF export — is built entirely on top of Prediction History and is read-only with respect to the rest of the system: it never invokes AI inference and never modifies history. Reports and analytics are generated dynamically on each request rather than persisted.
 
 ## Administration
 
-The Administration layer provides user management, account activation/deactivation, cross-user prediction/history oversight, and aggregated system status, all reusing the same services and repositories the user-facing APIs already use rather than duplicating business logic. It never manipulates TensorFlow models, Prediction Engine internals, or prediction history records directly.
+The Administration layer provides user management, account activation/deactivation, cross-user prediction/history oversight, and aggregated system status, all reusing the same services and repositories the user-facing APIs already use rather than duplicating business logic. It never changes models, Prediction Engine internals, or prediction history records directly.
 
 ## Monitoring
 
@@ -516,7 +518,7 @@ The Monitoring layer aggregates application health, database connectivity, AI Ru
 
 ## LLM & RAG Integration Subsystem (Phase 11)
 
-The LLM & RAG subsystem augments OncoVision's computer vision predictions with conversational intelligence, on-demand clinical summaries, and domain-grounded question answering powered by **Google Gemini** and **PostgreSQL `pgvector`**.
+The LLM & RAG subsystem augments OncoVision's computer vision predictions with conversational intelligence, on-demand summaries, and question answering from a knowledge base powered by **Google Gemini** and **PostgreSQL `pgvector`**.
 
 ### 1. Model Selection & Fallback Cascade
 
@@ -558,24 +560,24 @@ The medical texts are in `knowledge_base/oncovision_medical_knowledgebase_v3/`. 
 - **`colon_cancer/`**: Histopathology of adenocarcinoma, benign colonic mucosa, polyp classification, and TNM staging.
 - **`lung_cancer/`**: Adenocarcinoma acinar/papillary patterns, squamous cell carcinoma keratin pearls, and normal alveolar architecture.
 - **`histopathology/`**: Principles of Hematoxylin and Eosin (H&E) staining, cellular morphology, mitotic counting, and frozen section artifacts.
-- **`general_oncology/`**: Tumor grading, WHO classification standards, and diagnostic triage workflows.
-- **`platform_info/`**: OncoVision ensemble mechanics (MobileNetV2, DenseNet121, Feature Fusion), confidence calibration, agreement scoring, and operational boundaries.
-- **`developer_info/`**: Verified developer bio, peer-reviewed publications (IEEE ICCIT 2025 on Colon/Lung Cancer Feature Fusion with 100% test accuracy, IEEE QPAIN), verified contact information ([mahfujr403@gmail.com](mailto:mahfujr403@gmail.com)), and portfolio/profiles ([GitHub](https://github.com/mahfujr403), [LinkedIn](https://linkedin.com/in/mahfujr403), [Google Scholar](https://scholar.google.com/citations?user=ssuw-WEAAAAJ&hl=en)).
+- **`general_oncology/`**: Tumor grading, WHO classification standards, and general oncology terms.
+- **`platform_info/`**: The ensemble (MobileNetV2, DenseNet121, Feature Fusion), confidence scores, agreement scoring, and operational boundaries.
+- **`developer_info/`**: Developer bio, publications, contact information ([mahfujr403@gmail.com](mailto:mahfujr403@gmail.com)), and portfolio/profiles ([GitHub](https://github.com/mahfujr403), [LinkedIn](https://linkedin.com/in/mahfujr403), [Google Scholar](https://scholar.google.com/citations?user=ssuw-WEAAAAJ&hl=en)).
 
 > **Automatic Ingestion**: On application startup (`app/lifecycle/startup.py`), the backend loads new and changed texts in the background and removes old ones, but only if `AUTO_INGEST_ON_STARTUP=true` and `GOOGLE_API_KEY` is set. The default is `false`.
 
-### 4. AI Clinical Summary Caching
+### 4. AI Summary Caching
 
-- When a clinician opens a prediction detail, they can generate an AI clinical summary explaining the predicted class, confidence level, model agreement ratio, and class probabilities.
+- When a user opens a prediction, they can generate an AI summary that explains the predicted class, confidence level, model agreement ratio, and class probabilities.
 - Summaries are generated in under 80 words and persisted directly into `prediction_history.ai_summary`. Subsequent page loads fetch the cached summary with zero database re-computation or external LLM API costs.
 
 ### 5. Strict Prompt Engineering & Output Formatting
 
-All system prompts (`app/llm/prompts.py`) enforce medical-grade standards:
+The system prompts (`app/llm/prompts.py`) ask the model for the following. A language model does not always obey.
 - **Concise Bullet Formatting**: Information is presented in clear, scannable bullet points (`*` or `-`) rather than dense prose.
 - **Clickable Markdown Links**: Links, profiles, and email addresses must be formatted as Markdown links `[Label](URL)` or `[Email](mailto:address)`.
-- **Medical Disclaimer Separation**: Long disclaimer disclaimers are avoided in generated text because the UI provides dedicated persistent disclaimer banners.
-- **Non-Diagnostic Policy**: The assistant explicitly guides clinicians and researchers and never issues definitive medical prescriptions.
+- **Medical Disclaimer Separation**: Long disclaimers are avoided in generated text because the UI provides dedicated persistent disclaimer banners.
+- **No diagnosis**: The assistant is told not to give a diagnosis or a prescription.
 - **Bilingual Capabilities**: Full prompt translation support for English and Bengali (Bangla).
 
 ### 6. Rate Limiting & Safety
@@ -585,7 +587,7 @@ To protect Google AI Studio free-tier quotas and prevent abuse, the chat service
 ## Authentication & Authorization
 
 - JWT-based authentication (`HS256`), with separate, explicitly typed access and refresh tokens — a refresh token can never be used where an access token is expected, and vice versa.
-- Access tokens are short-lived (`ACCESS_TOKEN_EXPIRE_MINUTES`, default 120 minutes); refresh tokens are longer-lived (`REFRESH_TOKEN_EXPIRE_DAYS`, default 30 days) and stored server-side as salted hashes, never in plaintext.
+- Access tokens are short-lived (`ACCESS_TOKEN_EXPIRE_MINUTES`, default 120 minutes); refresh tokens are longer-lived (`REFRESH_TOKEN_EXPIRE_DAYS`, default 30 days) and stored server-side as SHA-256 hashes, never in plaintext.
 - Every request checks in the database that the session of the access token is still open. Signing out ends the access at once, and so does renewing the session, which gives a new token pair.
 - Passwords are hashed with bcrypt (`BCRYPT_ROUNDS`, default 12).
 - Two roles: `user` (Standard User) and `admin` (Administrator).
@@ -748,17 +750,17 @@ Once running, interactive API docs are available at:
 |---|---|
 | Phase 1 — Project Foundation | ✅ Complete |
 | Phase 2 — Authentication & Database | ✅ Complete |
-| Phase 3 — AI Core (Model Infrastructure, Runtime Manager, Prediction Engine, Adaptive Ensemble Engine) | ✅ Complete |
+| Phase 3 — AI Core (Model Infrastructure, Runtime Manager, Prediction Engine, Ensemble Engine) | ✅ Complete |
 | Phase 4 — Prediction API | ✅ Complete |
 | Phase 5 — Prediction History (persistence, retrieval, pagination & filtering, detail API) | ✅ Complete |
 | Phase 6 — Reporting (analytics, CSV export, PDF export, reporting APIs) | ✅ Complete |
 | Phase 7 — Administration & Governance | ✅ Complete |
 | Phase 8 — Monitoring & Observability | ✅ Complete |
 | Phase 9 — Deployment Optimization | ✅ Complete |
-| Phase 10 — Production Polish & Final Backend Hardening | ✅ Complete |
+| Phase 10 — Final Backend Checks | ✅ Complete |
 | Phase 11 — LLM & RAG Integration (Gemini 3.x, pgvector, Knowledge Chat, Prediction Explainer) | ✅ Complete |
 
-Frontend integration, end-to-end testing, and deployment are complete — see [Live Deployment](#live-deployment-render--neon--hugging-face-hub).
+The frontend is connected and the backend is deployed — see [Live Deployment](#live-deployment-render--neon--hugging-face-hub).
 
 ---
 

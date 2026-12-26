@@ -84,7 +84,7 @@ export interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   /** Optional link destination (e.g. ROUTES.LANDING or '/') */
   to?: string;
-  /** Subtitle text, or `true` for default "Clinical Intelligence" */
+  /** Subtitle text, or `true` for default "Research prototype" */
   subtitle?: string | boolean;
   /** Collapsed mode: shows only the brand icon */
   collapsed?: boolean;
@@ -124,7 +124,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     typeof subtitle === 'string'
       ? subtitle
       : subtitle === true
-      ? 'Clinical Intelligence'
+      ? 'Research prototype'
       : null;
 
   const content = (

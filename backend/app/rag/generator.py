@@ -549,14 +549,14 @@ class GroundedRAGGenerator:
         if grounding_decision.decision_reason == "conversational_greeting":
             is_bn = bool(re.search(r"[\u0980-\u09FF]", query))
             greeting_text = (
-                "হ্যালো! আমি অনকোভিশন ক্লিনিক্যাল এআই সহকারী (OncoVision Clinical Assistant)। "
+                "হ্যালো! আমি অনকোভিশনের এআই সহকারী (OncoVision AI assistant)। "
                 "আমি ফুসফুস ও কোলন ক্যান্সারের হিস্টোপ্যাথলজিক্যাল প্যাটার্ন, টিস্যু ক্লাসিফিকেশন এবং প্যাথলজি সংক্রান্ত তথ্য প্রদানে সাহায্য করতে পারি। "
                 "আজ আপনাকে কীভাবে সাহায্য করতে পারি?"
                 if is_bn
                 else
-                "Hello! I am OncoVision's Clinical Knowledge Assistant. I specialize in histopathological "
-                "analysis and educational evidence for lung and colon tissue classifications. "
-                "How can I assist you with clinical knowledge or pathology characteristics today?"
+                "Hello! I am OncoVision's AI assistant. I can explain lung and colon histopathology "
+                "and the tissue classes of this research prototype. "
+                "I do not give a diagnosis. What would you like to know?"
             )
             telemetry.finish(grounded=True, citations=0, refusal_reason=None)
             return GroundedAnswer(
@@ -868,14 +868,14 @@ class GroundedRAGGenerator:
         if grounding_decision.decision_reason == "conversational_greeting":
             is_bn = bool(re.search(r"[\u0980-\u09FF]", query))
             greeting_text = (
-                "হ্যালো! আমি অনকোভিশন ক্লিনিক্যাল এআই সহকারী (OncoVision Clinical Assistant)। "
+                "হ্যালো! আমি অনকোভিশনের এআই সহকারী (OncoVision AI assistant)। "
                 "আমি ফুসফুস ও কোলন ক্যান্সারের হিস্টোপ্যাথলজিক্যাল প্যাটার্ন, টিস্যু ক্লাসিফিকেশন এবং প্যাথলজি সংক্রান্ত তথ্য প্রদানে সাহায্য করতে পারি। "
                 "আজ আপনাকে কীভাবে সাহায্য করতে পারি?"
                 if is_bn
                 else
-                "Hello! I am OncoVision's Clinical Knowledge Assistant. I specialize in histopathological "
-                "analysis and educational evidence for lung and colon tissue classifications. "
-                "How can I assist you with clinical knowledge or pathology characteristics today?"
+                "Hello! I am OncoVision's AI assistant. I can explain lung and colon histopathology "
+                "and the tissue classes of this research prototype. "
+                "I do not give a diagnosis. What would you like to know?"
             )
             telemetry.finish(grounded=True, citations=0, refusal_reason=None)
             return GroundedAnswer(

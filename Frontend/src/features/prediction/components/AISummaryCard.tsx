@@ -58,7 +58,7 @@ export function AISummaryCard({
     try {
       await navigator.clipboard.writeText(summary)
       setCopied(true)
-      toast.success("Clinical summary copied to clipboard")
+      toast.success("Summary copied to clipboard")
       setTimeout(() => setCopied(false), 2000)
     } catch {
       toast.error("Failed to copy text")
@@ -156,7 +156,7 @@ export function AISummaryCard({
           <Loader size="md" />
           <div className="space-y-1">
             <p className="text-sm font-medium text-text-primary">
-              Synthesizing clinical findings…
+              Writing the summary…
             </p>
             <p className="text-xs text-text-muted">
               Analyzing ensemble probabilities and formulating structured
@@ -198,12 +198,11 @@ export function AISummaryCard({
           </div>
           <div className="space-y-1 max-w-md mx-auto">
             <p className="text-xs font-medium text-text-primary">
-              Generate Pathologist Synthesis
+              No summary yet
             </p>
             <p className="text-[11px] text-text-muted leading-relaxed">
-              Synthesize an AI-formulated clinical interpretation of this
-              ensemble prediction, confidence distribution, and diagnostic
-              implications in {language === "en" ? "English" : "Bangla"}.
+              Let the AI model explain this prediction, its confidence and how
+              far the models agree, in {language === "en" ? "English" : "Bangla"}.
             </p>
           </div>
           <div className="pt-1">
@@ -214,7 +213,7 @@ export function AISummaryCard({
               className="gap-2 shadow-xs"
             >
               <Brain className="w-3.5 h-3.5" />
-              Generate Clinical Summary
+              Generate AI Summary
             </Button>
           </div>
         </div>
@@ -234,8 +233,8 @@ export function AISummaryCard({
                 aria-hidden="true"
               />
               <span>
-                Computational synthesis — correlate with slide specimen &amp;
-                clinical history.
+                Written by an AI model. It can be wrong and is not a
+                diagnosis.
               </span>
             </div>
 

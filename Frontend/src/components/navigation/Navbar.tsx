@@ -90,7 +90,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search cases, reports, models..."
-              aria-label="Global clinical search"
+              aria-label="Search"
               className={cn(
                 "h-9 w-full rounded-md border border-border bg-surface-raised/70 pl-9 pr-12 text-sm text-text-primary",
                 "placeholder:text-text-muted/70",

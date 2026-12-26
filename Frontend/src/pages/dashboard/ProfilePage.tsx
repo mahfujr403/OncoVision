@@ -51,7 +51,7 @@ export default function ProfilePage() {
           User Profile
         </h1>
         <p className="mt-1 text-sm text-text-muted">
-          Authenticated clinician and researcher identity context.
+          Your account details.
         </p>
       </div>
 
@@ -120,7 +120,7 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-text-muted">
             <Activity className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold text-text-primary">Clinical Inference Telemetry</h2>
+            <h2 className="text-sm font-semibold text-text-primary">Your predictions</h2>
           </div>
           <span className="text-[11px] font-mono text-text-muted">History Endpoint Verified</span>
         </div>
