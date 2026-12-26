@@ -241,7 +241,12 @@ def build_grounded_user_prompt(
     if chat_history.strip():
         sections.append(f"<conversation_history>\n{chat_history.strip()}\n</conversation_history>")
 
-    lang_note = "Respond in Bangla." if language == "bn" else "Respond in English."
+    lang_note = (
+        "Respond in Bangla. In every sentence that cites a source, add the English medical terms "
+        "from that source in brackets, for example: গ্রন্থিসদৃশ (glandular) [S1]."
+        if language == "bn"
+        else "Respond in English."
+    )
     if is_explicit_developer_query(user_message):
         instruction_line = (
             f"INSTRUCTIONS: The user is inquiring about the creator/developer, builder, platform background, or contact information. "

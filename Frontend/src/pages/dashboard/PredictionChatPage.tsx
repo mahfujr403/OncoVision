@@ -11,7 +11,7 @@ const CASE_SUGGESTIONS = [
   'Explain the ensemble consensus and confidence for this slide evaluation',
   'What histological criteria characterize this predicted tissue class?',
   'Which model architectures agreed or diverged during inference?',
-  'What are the recommended clinical correlation steps for this finding?',
+  'Does high confidence mean that this result is certain?',
 ];
 
 export default function PredictionChatPage() {

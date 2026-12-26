@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 
 const PATHOLOGY_SUGGESTIONS = [
   'What are the key histopathological characteristics of lung adenocarcinoma?',
-  'How does multi-model ensemble consensus operate on H&E slide images?',
-  'What morphological features distinguish colon adenocarcinoma from benign tissue?',
+  'How does benign colon tissue differ from colon adenocarcinoma?',
+  'What does model agreement mean?',
   'কোলন ও ফুসফুসের ক্যান্সারের প্রাথমিক হিস্টোপ্যাথলজিক্যাল লক্ষণ কি?',
 ];
 

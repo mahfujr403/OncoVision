@@ -388,7 +388,12 @@ class GroundingEvaluator:
             target_class_values = {cs.value for cs in query_scope.class_scopes}
             # Verify that at least one chunk pertains to the explicit class scope
             has_class_evidence = any(
-                any(tc in (c.topic or "").lower() or tc in (c.source or "").lower() for tc in target_class_values)
+                any(
+                    tc in (c.topic or "").lower()
+                    or tc in (c.source or "").lower()
+                    or tc in ([c.class_scope] if isinstance(c.class_scope, str) else c.class_scope or [])
+                    for tc in target_class_values
+                )
                 for c in context.chunks
             )
             # If explicit class was requested but zero chunks relate to it, and similarity is borderline (<0.88), reject
