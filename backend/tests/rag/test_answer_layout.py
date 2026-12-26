@@ -50,6 +50,17 @@ def test_a_wrong_sentence_is_still_removed_from_its_line():
 
 
 @pytest.mark.parametrize("line", ["3. Bananas ripen quickly under tropical sunshine [S1].",
-                                  "D. M. Bananas ripen quickly under tropical sunshine [S1]."])
+                                  "Bananas, D. M. Bananas ripen quickly under tropical sunshine [S1]."])
 def test_no_number_or_initial_stays_behind_when_its_sentence_is_removed(line):
     assert checked(line, query="What is lung adenocarcinoma?") == ""
+
+
+def test_a_sentence_that_ends_in_a_capital_letter_does_not_cover_for_the_next_one():
+    """Only an initial in a name belongs to the text behind it."""
+    answer = (
+        "Lung adenocarcinoma shows glandular differentiation and Napsin A. "
+        "Bananas ripen quickly under tropical sunshine [S1]."
+    )
+    assert checked(answer, query="What is lung adenocarcinoma?") == (
+        "Lung adenocarcinoma shows glandular differentiation and Napsin A."
+    )
