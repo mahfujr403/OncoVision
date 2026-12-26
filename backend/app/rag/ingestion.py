@@ -33,7 +33,7 @@ from app.rag.provenance import (
 
 logger = logging.getLogger(__name__)
 
-# Texts about OncoVision and its developer. The medical texts are a separate collection.
+# Short texts about OncoVision, its developer and the two cancers. The medical texts are a separate collection.
 OWN_KNOWLEDGE_FOLDER = Path(__file__).resolve().parent / "knowledge_base"
 
 # Fixed embedding specifications (Phase 1 & 2 contract)
@@ -522,22 +522,40 @@ class DocumentIngestionPipeline:
         )
 
 
-async def sync_own_knowledge(session: AsyncSession, embedding_service: EmbeddingService) -> None:
-    """Make the stored texts of `OWN_KNOWLEDGE_FOLDER` match the files.
+async def sync_knowledge(session: AsyncSession, embedding_service: EmbeddingService) -> None:
+    """Make the stored texts match the files: the medical texts and `OWN_KNOWLEDGE_FOLDER`.
 
     A changed file replaces what was stored for it. An unchanged file costs no
-    embedding request, so this can run at every start.
+    embedding request, so this can run at every start, and continues where an
+    interrupted run stopped.
     """
-    pipeline = DocumentIngestionPipeline(embedding_service=embedding_service)
-    stats = await pipeline.ingest_directory(OWN_KNOWLEDGE_FOLDER, session)
-    if stats.errors:
-        logger.error("%d knowledge file(s) could not be stored. Their old text stays in use.", len(stats.errors))
-    else:
-        logger.info(
-            "The knowledge files are up to date (%d replaced or added, %d unchanged).",
-            stats.documents_ingested,
-            stats.documents_skipped,
-        )
+    errors: list[str] = []
+    changed = unchanged = 0
+    for find_folder in (resolve_corpus_path, lambda: OWN_KNOWLEDGE_FOLDER):
+        try:
+            folder = find_folder()
+        except FileNotFoundError as missing:
+            errors.append(str(missing))
+            continue
+        pipeline = DocumentIngestionPipeline(embedding_service=embedding_service)
+        stats = await pipeline.ingest_directory(folder, session)
+        errors += stats.errors
+        changed += stats.documents_ingested
+        unchanged += stats.documents_skipped
+
+    if errors:
+        logger.error("%d knowledge file(s) could not be stored. Their old text stays in use.", len(errors))
+        return
+
+    # The first release stored texts under other ids and without the model name, so no file replaces them
+    removed = await session.execute(delete(KnowledgeEmbedding).where(KnowledgeEmbedding.embedding_model.is_(None)))
+    await session.commit()
+    logger.info(
+        "The knowledge files are up to date (%d replaced or added, %d unchanged, %d old texts removed).",
+        changed,
+        unchanged,
+        removed.rowcount,
+    )
 
 
 async def run_cli() -> None:

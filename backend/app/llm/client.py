@@ -271,10 +271,10 @@ class GeminiClient:
             raise last_exception
 
     async def embed(
-        self, texts: list[str], model: str = DEFAULT_EMBEDDING_MODEL
+        self, texts: list[str], model: str = DEFAULT_EMBEDDING_MODEL, fallback: bool = True
     ) -> list[list[float]]:
-        """Generate embeddings for a list of texts with model fallback."""
-        models_to_try = self._get_embedding_models(model)
+        """Generate embeddings for a list of texts, by default with model fallback."""
+        models_to_try = self._get_embedding_models(model) if fallback else [model]
         last_exception = None
 
         for emb_model in models_to_try:

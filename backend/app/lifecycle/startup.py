@@ -1,5 +1,7 @@
 """Application startup lifecycle logic."""
 
+import asyncio
+
 from app.core.config import ensure_storage_directories, settings
 from app.core.logging import configure_logging, get_logger
 from app.database.database import check_database_connection
@@ -16,6 +18,25 @@ _STARTUP_BANNER = """
   Docs: /docs
 ==================================================
 """
+
+
+# Kept here, because Python may otherwise drop a running task
+knowledge_task: asyncio.Task | None = None
+
+
+async def _sync_knowledge() -> None:
+    """Load the texts of the assistant while the server already answers."""
+    try:
+        from app.database.session import AsyncSessionLocal
+        from app.llm.client import get_gemini_client
+        from app.rag import ingestion
+        from app.rag.embeddings import EmbeddingService
+
+        llm_client = get_gemini_client(settings.GOOGLE_API_KEY, settings.LLM_MODEL)
+        async with AsyncSessionLocal() as db_session:
+            await ingestion.sync_knowledge(db_session, EmbeddingService(llm_client))
+    except Exception:
+        logger.error("The knowledge files could not be loaded.", exc_info=True)
 
 
 async def run_startup() -> None:
@@ -74,17 +95,8 @@ async def run_startup() -> None:
 
         # Auto-ingestion on startup is disabled by default to prevent blocking startup (Phase 2)
         if settings.AUTO_INGEST_ON_STARTUP and settings.GOOGLE_API_KEY:
-            try:
-                from app.database.session import AsyncSessionLocal
-                from app.llm.client import get_gemini_client
-                from app.rag import ingestion
-                from app.rag.embeddings import EmbeddingService
-
-                llm_client = get_gemini_client(settings.GOOGLE_API_KEY, settings.LLM_MODEL)
-                async with AsyncSessionLocal() as db_session:
-                    await ingestion.sync_own_knowledge(db_session, EmbeddingService(llm_client))
-            except Exception as kb_err:
-                logger.warning("Knowledge base auto-sync skipped: %s", kb_err)
+            global knowledge_task
+            knowledge_task = asyncio.create_task(_sync_knowledge())
         else:
             logger.info("Knowledge base startup auto-ingestion is disabled (AUTO_INGEST_ON_STARTUP=False).")
     except Exception:
