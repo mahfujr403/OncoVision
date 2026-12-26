@@ -28,12 +28,8 @@ exception handler (`app.core.exceptions.validation_exception_handler`)
 already turns into a standard `422` response -- no try/except is needed
 in this router.
 
-The endpoint no longer relies on the internal, non-configurable
-`Settings.PREDICTION_HISTORY_LIST_LIMIT` bound introduced in Phase 5.3:
-client-supplied `page_size` is now itself bounded by
-`PredictionHistoryPageRequest`'s own `le=100` constraint. The setting
-remains defined in `app.core.settings` for backward compatibility and
-potential reuse elsewhere.
+`page_size` is bounded by the `le=100` constraint of
+`PredictionHistoryPageRequest`.
 
 Phase 5.5 (History Detail Retrieval, ADR-035 update) extends this router
 with `GET /api/v1/predictions/history/{history_id}`, returning the

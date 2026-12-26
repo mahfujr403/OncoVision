@@ -2,7 +2,7 @@ import { FlaskConical } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface DemoDataBannerProps {
-  /** Short reason shown to the user, e.g. "notifications" or "model benchmarking". */
+  /** Short reason shown to the user, e.g. "saved cases" or "audit logging". */
   feature?: string
   className?: string
 }
@@ -12,9 +12,8 @@ interface DemoDataBannerProps {
  * demo/placeholder data with no live backend endpoint behind it.
  *
  * Per project rule: unsupported features are never silently faked as real —
- * and they are also never removed outright, just clearly labeled. Place
- * this at the very top of any page/section backed by a `Demo*` type from
- * `@/types`.
+ * and a page with sample content is clearly labeled. Place this at the very
+ * top of any page or section that shows sample content.
  */
 export function DemoDataBanner({ feature, className }: DemoDataBannerProps) {
   return (

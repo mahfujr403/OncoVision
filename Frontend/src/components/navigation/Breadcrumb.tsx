@@ -11,7 +11,6 @@ const ROUTE_LABELS: Record<string, string> = {
   reports: "Reports",
   "saved-cases": "Saved Cases",
   favorites: "Favorites",
-  notifications: "Notifications",
   profile: "Profile",
   settings: "Settings",
   "change-password": "Change Password",

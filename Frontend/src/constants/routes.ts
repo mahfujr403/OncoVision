@@ -14,7 +14,6 @@ export const ROUTES = {
   REPORTS: '/dashboard/reports',
   SAVED_CASES: '/dashboard/saved-cases',
   FAVORITES: '/dashboard/favorites',
-  NOTIFICATIONS: '/dashboard/notifications',
   PROFILE: '/dashboard/profile',
   SETTINGS: '/dashboard/settings',
   CHANGE_PASSWORD: '/dashboard/change-password',

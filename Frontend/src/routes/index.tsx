@@ -24,7 +24,6 @@ const HistoryDetailPage = lazy(() => import('@/pages/dashboard/HistoryDetailPage
 const ReportsPage = lazy(() => import('@/pages/dashboard/ReportsPage'));
 const SavedCasesPage = lazy(() => import('@/pages/dashboard/SavedCasesPage'));
 const FavoritesPage = lazy(() => import('@/pages/dashboard/FavoritesPage'));
-const NotificationsPage = lazy(() => import('@/pages/dashboard/NotificationsPage'));
 const ProfilePage = lazy(() => import('@/pages/dashboard/ProfilePage'));
 const SettingsPage = lazy(() => import('@/pages/dashboard/SettingsPage'));
 const ChangePasswordPage = lazy(() => import('@/pages/dashboard/ChangePasswordPage'));
@@ -82,7 +81,6 @@ export function AppRoutes() {
             <Route path={ROUTES.REPORTS} element={<ReportsPage />} />
             <Route path={ROUTES.SAVED_CASES} element={<SavedCasesPage />} />
             <Route path={ROUTES.FAVORITES} element={<FavoritesPage />} />
-            <Route path={ROUTES.NOTIFICATIONS} element={<NotificationsPage />} />
             <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
             <Route path={ROUTES.SETTINGS} element={<SettingsPage />} />
             <Route path={ROUTES.CHANGE_PASSWORD} element={<ChangePasswordPage />} />

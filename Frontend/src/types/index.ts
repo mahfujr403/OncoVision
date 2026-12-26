@@ -5,11 +5,6 @@
 // field from the actual backend Pydantic schemas (verified against
 // `app/schemas/*.py` and `app/api/v1/**/responses.py` in the uploaded
 // backend source). Do not add fields here that the backend does not return.
-//
-// Types below the "DEMO-ONLY TYPES" divider back UI that has no backend
-// endpoint at all (see project instructions §"tag demo data"). Components
-// using them MUST render a visible "Demo data" indicator — see
-// `components/ui/DemoDataBanner.tsx`.
 // ============================================================================
 
 // ---------------------------------------------------------------------------
@@ -504,51 +499,4 @@ export interface SummaryResponse {
   prediction_id: string;
   language: string;
   disclaimer: string;
-}
-
-// ============================================================================
-// DEMO-ONLY TYPES
-// No backend endpoint exists for any of the following today. Pages using
-// these types must render <DemoDataBanner /> — do not present this data as
-// live/real anywhere in the UI.
-// ============================================================================
-
-/** DEMO ONLY — no `/notifications` endpoint exists on the backend. */
-export type NotificationLevel = 'info' | 'success' | 'warning' | 'error';
-
-export interface DemoNotification {
-  id: string;
-  title: string;
-  message: string;
-  level: NotificationLevel;
-  isRead: boolean;
-  createdAt: string;
-}
-
-/** DEMO ONLY — no saved-cases/favorites endpoint exists; `save_history` only
- *  controls whether a prediction is written to Prediction History. */
-export interface DemoSavedCase {
-  id: string;
-  imageName: string;
-  predictedClass: string;
-  confidence: number;
-  note?: string;
-  savedAt: string;
-}
-
-/** DEMO ONLY — no comparison endpoint/workflow exists on the backend. */
-export interface DemoComparisonCase {
-  id: string;
-  imageNameA: string;
-  imageNameB: string;
-  createdAt: string;
-}
-
-/** DEMO ONLY — no audit-log endpoint exists on the backend. */
-export interface DemoAuditLogEntry {
-  id: string;
-  actor: string;
-  action: string;
-  target: string;
-  createdAt: string;
 }
