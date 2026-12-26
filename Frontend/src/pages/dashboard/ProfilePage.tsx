@@ -149,7 +149,7 @@ export default function ProfilePage() {
               <KeyRound className="h-4 w-4 text-text-muted" />
               <span>Change account password</span>
             </div>
-            <span className="text-[11px] font-mono text-text-muted">Credentials</span>
+            <span className="text-[11px] font-mono text-text-muted">Not available yet</span>
           </Link>
 
           <Link

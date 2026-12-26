@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { formatDateTime } from '@/utils/formatters';
 import { DemoDataBanner } from '@/components/ui/DemoDataBanner';
@@ -322,21 +322,8 @@ export default function SettingsPage() {
                 <KeyRound className="h-4 w-4 text-primary" />
                 <CardTitle>Account Password</CardTitle>
               </div>
-              <CardDescription>Manage credentials for your OncoVision AI workspace account</CardDescription>
+              <CardDescription>Changing your password is not available yet</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Ensure passwords are at least 8 characters in length, containing at least one uppercase letter and one numeric digit.
-              </p>
-              <div>
-                <Button size="sm" asChild>
-                  <Link to={ROUTES.CHANGE_PASSWORD} className="gap-1.5">
-                    <KeyRound className="h-3.5 w-3.5" />
-                    <span>Change Password</span>
-                  </Link>
-                </Button>
-              </div>
-            </CardContent>
           </Card>
 
           <Card>
