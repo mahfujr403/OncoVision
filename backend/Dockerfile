@@ -27,7 +27,7 @@ RUN apt-get update \
 # Install Python dependencies first (into the user site-packages dir) to
 # leverage Docker layer caching -- this layer only rebuilds when
 # requirements.txt changes.
-COPY requirements.txt .
+COPY requirements.txt constraints.txt ./
 RUN pip install --no-cache-dir --user -r requirements.txt
 
 # --------------------------------------------------
