@@ -513,22 +513,6 @@ export interface SummaryResponse {
 // live/real anywhere in the UI.
 // ============================================================================
 
-/** DEMO ONLY — no `/models` CRUD endpoint exists; not returned by the backend. */
-export interface DemoModelBenchmark {
-  id: string;
-  modelName: string;
-  architecture: string;
-  accuracy: number;
-  precision: number;
-  recall: number;
-  f1Score: number;
-  auc: number;
-  avgInferenceTimeMs: number;
-  datasetName: string;
-  datasetSize: number;
-  runAt: string;
-}
-
 /** DEMO ONLY — no `/notifications` endpoint exists on the backend. */
 export type NotificationLevel = 'info' | 'success' | 'warning' | 'error';
 

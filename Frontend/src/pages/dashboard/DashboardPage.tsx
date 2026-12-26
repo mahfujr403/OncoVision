@@ -219,7 +219,7 @@ export default function DashboardPage() {
               {[
                 { label: 'New prediction', icon: <Microscope className="h-3.5 w-3.5" />, to: ROUTES.PREDICT },
                 { label: 'Compare cases', icon: <Activity className="h-3.5 w-3.5" />, to: ROUTES.COMPARISON },
-                { label: 'Run benchmark', icon: <Brain className="h-3.5 w-3.5" />, to: ROUTES.BENCHMARK },
+                { label: 'Model evaluation', icon: <Brain className="h-3.5 w-3.5" />, to: ROUTES.BENCHMARK },
               ].map((a) => (
                 <Link
                   key={a.label}

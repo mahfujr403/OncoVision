@@ -90,10 +90,7 @@ export function AppRoutes() {
             <Route path={ROUTES.AI_CHAT} element={<AIChatPage />} />
             <Route path={`${ROUTES.PREDICTION_CHAT}/:predictionId`} element={<PredictionChatPage />} />
 
-            {/* Comparison and Benchmark are demo-only pages (see
-                DemoDataBanner within them) but open to any authenticated
-                user — the backend has no restricted role to gate them
-                behind. */}
+            {/* Open to any signed-in user */}
             <Route path={ROUTES.COMPARISON} element={<ComparisonPage />} />
             <Route path={ROUTES.BENCHMARK} element={<BenchmarkPage />} />
 
