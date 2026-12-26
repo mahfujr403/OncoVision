@@ -6,6 +6,7 @@ migrations never drift from the app's own database configuration.
 """
 
 import asyncio
+import logging
 from logging.config import fileConfig
 
 from alembic import context
@@ -23,8 +24,10 @@ config = context.config
 _settings = get_settings()
 config.set_main_option("sqlalchemy.url", _settings.DATABASE_URL)
 
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+# The server also runs these migrations while it starts. It has set up its log by
+# then, and `fileConfig` would replace that log and switch off the app's loggers.
+if config.config_file_name is not None and not logging.getLogger().handlers:
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
