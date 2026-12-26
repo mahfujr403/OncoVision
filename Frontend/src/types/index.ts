@@ -34,6 +34,8 @@ export interface User {
   role: UserRole;
   is_active: boolean;
   is_verified: boolean;
+  /** True for the shared demo accounts and the sample accounts. */
+  is_demo?: boolean;
   avatar_url: string | null;
   last_login: string | null;
   created_at: string;

@@ -13,12 +13,12 @@ import { formatDateTime } from '@/utils/formatters';
 // audit-log endpoint. The records below illustrate the target operational
 // trace schema and event classification for compliance review.
 const AUDIT_LOGS = [
-  { id: 'al-0941', user: 'dr.chen@memorial.org', action: 'LOGIN', resource: 'auth/session', status: 'success', ip: '10.0.0.12', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString() },
-  { id: 'al-0942', user: 'dr.chen@memorial.org', action: 'CREATE_PREDICTION', resource: 'predictions/case-1248', status: 'success', ip: '10.0.0.12', timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString() },
-  { id: 'al-0943', user: 'dr.park@nyu.edu', action: 'DOWNLOAD_REPORT', resource: 'reports/rep-001.pdf', status: 'success', ip: '192.168.1.44', timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString() },
+  { id: 'al-0941', user: 'sample.user1@example.com', action: 'LOGIN', resource: 'auth/session', status: 'success', ip: '10.0.0.12', timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString() },
+  { id: 'al-0942', user: 'sample.user1@example.com', action: 'CREATE_PREDICTION', resource: 'predictions/case-1248', status: 'success', ip: '10.0.0.12', timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString() },
+  { id: 'al-0943', user: 'sample.user2@example.com', action: 'DOWNLOAD_REPORT', resource: 'reports/rep-001.pdf', status: 'success', ip: '192.168.1.44', timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString() },
   { id: 'al-0944', user: 'unknown', action: 'LOGIN_ATTEMPT', resource: 'auth/session', status: 'failed', ip: '203.0.113.5', timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString() },
   { id: 'al-0945', user: 'admin@oncovision.ai', action: 'UPDATE_MODEL_CONFIG', resource: 'models/ensemble_cfg', status: 'success', ip: '10.0.0.1', timestamp: new Date(Date.now() - 1000 * 60 * 180).toISOString() },
-  { id: 'al-0946', user: 'dr.hassan@mgh.org', action: 'DELETE_CASE', resource: 'predictions/case-1192', status: 'success', ip: '172.16.0.8', timestamp: new Date(Date.now() - 1000 * 60 * 300).toISOString() },
+  { id: 'al-0946', user: 'sample.user4@example.com', action: 'DELETE_CASE', resource: 'predictions/case-1192', status: 'success', ip: '172.16.0.8', timestamp: new Date(Date.now() - 1000 * 60 * 300).toISOString() },
 ];
 
 function getActionBadgeVariant(action: string): 'default' | 'secondary' | 'outline' | 'warning' {

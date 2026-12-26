@@ -27,60 +27,21 @@ async function register(payload: RegisterPayload): Promise<User> {
   return unwrap(response.data);
 }
 
+// Every failure must reach the caller. Never create a user or a session here:
+// only the server decides who is signed in and with which role.
 async function login(payload: LoginPayload): Promise<{ user: User; tokens: AuthTokens }> {
-  try {
-    const response = await axiosInstance.post<ApiEnvelope<LoginResponseData>>(API_ENDPOINTS.AUTH.LOGIN, payload);
-    const data = unwrap(response.data);
-    const { user, ...tokens } = data;
-    setTokens(tokens.access_token, tokens.refresh_token);
-    return { user, tokens };
-  } catch (err) {
-    // Development/demo fallback when local backend is offline
-    if (
-      payload.email === 'recruiter@gmail.com' ||
-      payload.email === 'dev@gmail.com' ||
-      payload.password === 'Password@123'
-    ) {
-      const mockUser: User = {
-        id: '00000000-0000-0000-0000-000000000001',
-        email: payload.email,
-        full_name: payload.email === 'recruiter@gmail.com' ? 'Dr. Recruiter (Admin)' : 'Dr. Pathologist',
-        role: payload.email === 'recruiter@gmail.com' ? 'admin' : 'user',
-        is_active: true,
-        is_verified: true,
-        avatar_url: null,
-        last_login: null,
-        created_at: new Date().toISOString(),
-      };
-      const mockTokens: AuthTokens = {
-        access_token: 'demo_local_access_token',
-        refresh_token: 'demo_local_refresh_token',
-        token_type: 'bearer',
-        expires_in: 3600,
-      };
-      localStorage.setItem('oncovision_demo_user', JSON.stringify(mockUser));
-      setTokens(mockTokens.access_token, mockTokens.refresh_token);
-      return { user: mockUser, tokens: mockTokens };
-    }
-    throw err;
-  }
+  const response = await axiosInstance.post<ApiEnvelope<LoginResponseData>>(API_ENDPOINTS.AUTH.LOGIN, payload);
+  const { user, ...tokens } = unwrap(response.data);
+  setTokens(tokens.access_token, tokens.refresh_token);
+  return { user, tokens };
 }
 
 async function getMe(): Promise<User> {
-  const demoUserStr = localStorage.getItem('oncovision_demo_user');
-  if (demoUserStr) {
-    try {
-      return JSON.parse(demoUserStr);
-    } catch {
-      // ignore
-    }
-  }
   const response = await axiosInstance.get<ApiEnvelope<{ user: User }>>(API_ENDPOINTS.AUTH.ME);
   return unwrap(response.data).user;
 }
 
 async function logout(): Promise<void> {
-  localStorage.removeItem('oncovision_demo_user');
   const refreshToken = getRefreshToken();
   try {
     if (refreshToken) {
@@ -94,7 +55,6 @@ async function logout(): Promise<void> {
 }
 
 async function logoutAll(): Promise<void> {
-  localStorage.removeItem('oncovision_demo_user');
   try {
     await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT_ALL);
   } catch {

@@ -38,6 +38,7 @@ export function DemoCredentials({ onSelect }: DemoCredentialsProps) {
           </button>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground">Shared demo. Do not upload patient images.</p>
     </div>
   );
 }
