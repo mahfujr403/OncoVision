@@ -111,7 +111,7 @@ def test_a_suggested_question_gets_a_sourced_answer(question):
     result = _ask(question, reply, path)
 
     assert result.grounded, result.refusal_reason
-    assert result.answer == reply.replace("cells. ", "cells.\n")
+    assert result.answer == reply
     assert [c.source_id for c in result.citations] == ["S1"]
 
 

@@ -208,7 +208,13 @@ class GeminiClient:
         temperature: float = 0.3,
         max_output_tokens: int = 1024,
     ) -> AsyncGenerator[str, None]:
-        """Generate text stream from a prompt with retries and exponential backoff."""
+        """Generate text stream from a prompt with retries and exponential backoff.
+
+        Gemini can break off in the middle of an answer, and the next attempt
+        starts again from the beginning. So the text of an attempt is held back
+        until the attempt is complete. Until then only empty strings are sent, so
+        that the caller can notice when the visitor has left.
+        """
         config = types.GenerateContentConfig(
             temperature=temperature,
             max_output_tokens=max_output_tokens,
@@ -230,9 +236,13 @@ class GeminiClient:
                         contents=prompt,
                         config=config,
                     )
+                    parts: list[str] = []
                     async for chunk in response:
                         if chunk.text:
-                            yield chunk.text
+                            parts.append(chunk.text)
+                            yield ""
+                    for part in parts:
+                        yield part
                     if model != self.model_name:
                         self.model_name = model
                     return
