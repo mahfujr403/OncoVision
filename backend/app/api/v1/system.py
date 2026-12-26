@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.v1.admin.examples import FORBIDDEN_ERROR_EXAMPLE
 from app.api.v1.predictions.examples import AUTHENTICATION_ERROR_EXAMPLE, INTERNAL_ERROR_EXAMPLE
 from app.constants.app import TAG_SYSTEM
+from app.core.exceptions import ForbiddenError
 from app.core.settings import get_settings
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, sees_demo_data_only
 from app.dependencies.services import (
     get_ai_runtime_manager,
     get_model_metadata_service,
@@ -176,6 +177,10 @@ async def test_llm_models(
     admin: Annotated[User, Depends(require_admin)],
 ):
     """Diagnostic endpoint to inspect available Google Gemini models and verify generation."""
+    if sees_demo_data_only(admin):
+        # Each call sends several live requests, and this sign-in is public.
+        raise ForbiddenError(message="The shared demo account cannot run live Gemini tests.")
+
     settings = get_settings()
 
     # Rate limiting enforcement (in-memory sliding window per admin user)

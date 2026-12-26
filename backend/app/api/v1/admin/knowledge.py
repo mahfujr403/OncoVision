@@ -46,9 +46,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.app import TAG_ADMIN
+from app.core.exceptions import ForbiddenError
 from app.core.settings import get_settings
 from app.database.session import get_db
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, sees_demo_data_only
 from app.models.user import User
 from app.rag.embeddings import EmbeddingService
 from app.rag.ingestion import (
@@ -212,6 +213,11 @@ async def trigger_knowledge_ingestion(
 ):
     """Execute or dry-run knowledgebase ingestion with safety constraints."""
     request_data = payload or AdminIngestionRequest()
+
+    if sees_demo_data_only(admin) and not request_data.dry_run:
+        raise ForbiddenError(
+            message="The shared demo account can check the knowledge base but not change it."
+        )
 
     # Safety check: Live ingestion requires explicit opt-in confirmation
     if not request_data.dry_run and not request_data.confirm_live_ingestion:

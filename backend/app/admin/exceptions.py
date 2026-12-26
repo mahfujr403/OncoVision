@@ -47,6 +47,23 @@ class LastAdministratorProtectionError(AdminError):
         super().__init__(message=message, status_code=status.HTTP_409_CONFLICT)
 
 
+class DemoSignInAccountProtectedError(AdminError):
+    """Raised when the demo administrator targets a published sign-in account.
+
+    Every visitor shares these accounts, so switching one off would lock
+    out the next visitor.
+    """
+
+    def __init__(
+        self,
+        message: str = (
+            "The shared demo sign-in accounts cannot be changed. "
+            "Try one of the sample accounts instead."
+        ),
+    ) -> None:
+        super().__init__(message=message, status_code=status.HTTP_403_FORBIDDEN)
+
+
 class SelfAccountStatusChangeError(AdminError):
     """Raised when an administrator attempts to deactivate their own account.
 

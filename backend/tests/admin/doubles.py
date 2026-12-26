@@ -34,6 +34,7 @@ def make_user(
     email: str = "user@example.com",
     full_name: str = "Test User",
     user_id: uuid.UUID | None = None,
+    is_demo: bool = False,
 ) -> User:
     """Build a minimal, unsaved `User` instance for tests."""
     return User(
@@ -44,6 +45,7 @@ def make_user(
         role=role,
         is_active=is_active,
         is_verified=True,
+        is_demo=is_demo,
         created_at=datetime.now(timezone.utc),
         updated_at=datetime.now(timezone.utc),
     )
@@ -71,17 +73,24 @@ class FakeUserRepository:
     async def get_by_ids(self, user_ids: list[uuid.UUID]) -> list[User]:
         return [self._users[uid] for uid in user_ids if uid in self._users]
 
-    async def list_users(self, limit: int, offset: int) -> list[User]:
-        ordered = sorted(self._users.values(), key=lambda u: u.created_at, reverse=True)
+    def _visible(self, demo_only: bool) -> list[User]:
+        return [u for u in self._users.values() if u.is_demo or not demo_only]
+
+    async def list_users(self, limit: int, offset: int, demo_only: bool = False) -> list[User]:
+        ordered = sorted(self._visible(demo_only), key=lambda u: u.created_at, reverse=True)
         return ordered[offset : offset + limit]
 
-    async def count_users(self) -> int:
-        return len(self._users)
+    async def count_users(self, demo_only: bool = False) -> int:
+        return len(self._visible(demo_only))
 
-    async def count_by_role(self, role: UserRole, active_only: bool = False) -> int:
+    async def count_by_role(
+        self, role: UserRole, active_only: bool = False, exclude_demo: bool = False
+    ) -> int:
         matches = [u for u in self._users.values() if u.role == role]
         if active_only:
             matches = [u for u in matches if u.is_active]
+        if exclude_demo:
+            matches = [u for u in matches if not u.is_demo]
         return len(matches)
 
     async def set_active_status(self, user: User, is_active: bool) -> User:
@@ -102,8 +111,13 @@ class AdminAwarePredictionHistoryRepository(PredictionHistoryRepository):
     `get_history_admin()`) can be exercised without a real database.
     """
 
-    def __init__(self, records: list[PredictionHistory] | None = None) -> None:
+    def __init__(
+        self,
+        records: list[PredictionHistory] | None = None,
+        demo_owner_ids: set[str] | None = None,
+    ) -> None:
         self._records: list[PredictionHistory] = list(records or [])
+        self._demo_owner_ids: set[str] = set(demo_owner_ids or set())
 
     async def save(self, history: PredictionHistory) -> PredictionHistory:
         self._records.append(history)
@@ -136,8 +150,11 @@ class AdminAwarePredictionHistoryRepository(PredictionHistoryRepository):
         offset: int,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> list[PredictionHistory]:
         matching = self._records
+        if demo_only:
+            matching = [record for record in matching if record.user_id in self._demo_owner_ids]
         if user_id is not None:
             matching = [record for record in matching if record.user_id == user_id]
         if filters is not None and filters.status is not None:
@@ -148,13 +165,24 @@ class AdminAwarePredictionHistoryRepository(PredictionHistoryRepository):
         self,
         filters: PredictionHistoryFilter | None = None,
         user_id: str | None = None,
+        demo_only: bool = False,
     ) -> int:
         return len(
-            await self.list_all(limit=len(self._records) or 1, offset=0, filters=filters, user_id=user_id)
+            await self.list_all(
+                limit=len(self._records) or 1,
+                offset=0,
+                filters=filters,
+                user_id=user_id,
+                demo_only=demo_only,
+            )
         )
 
-    async def get_by_id_unscoped(self, history_id: str) -> PredictionHistory | None:
+    async def get_by_id_unscoped(
+        self, history_id: str, demo_only: bool = False
+    ) -> PredictionHistory | None:
         for record in self._records:
             if record.history_id == history_id:
+                if demo_only and record.user_id not in self._demo_owner_ids:
+                    return None
                 return record
         return None

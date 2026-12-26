@@ -11,6 +11,7 @@ from typing import Annotated
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.constants.demo import is_demo_account
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.dependencies.services import get_auth_service
 from app.models.enums import UserRole
@@ -58,3 +59,13 @@ def require_roles(*allowed_roles: UserRole) -> Callable[..., Awaitable[User]]:
 
 
 require_admin = require_roles(UserRole.ADMIN)
+
+
+def sees_demo_data_only(admin: User) -> bool:
+    """Whether `admin` is the shared demo administrator.
+
+    The demo administrator's sign-in is published on the login page. Every
+    administrative endpoint that returns or changes user data must pass
+    this value on as `demo_only`.
+    """
+    return is_demo_account(admin)
