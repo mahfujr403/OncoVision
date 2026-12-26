@@ -108,11 +108,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         </Button>
       </div>
 
-      <div className="flex items-center justify-between px-1 text-[10px] text-text-muted">
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-success"></span>
-          Clinical Knowledge RAG Active
-        </span>
+      <div className="flex justify-end px-1 text-[10px] text-text-muted">
         <span className="hidden sm:inline font-mono">
           Press Enter to send · Shift+Enter for newline
         </span>
