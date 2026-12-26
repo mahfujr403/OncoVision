@@ -161,6 +161,7 @@ class PredictionAnalyticsService:
         self,
         user_id: str | None = None,
         filters: PredictionHistoryFilter | None = None,
+        demo_only: bool = False,
     ) -> PredictionAnalyticsResult:
         """Compute a `PredictionAnalyticsResult` across every user, or one user (Phase 7.7, ADR-036 extension).
 
@@ -185,6 +186,7 @@ class PredictionAnalyticsService:
             filters: Optional `PredictionHistoryFilter` narrowing which
                 prediction history records are included, exactly as
                 `compute_analytics()` already supports.
+            demo_only: Leave out records whose owner is not a demo account.
 
         Returns:
             An immutable `PredictionAnalyticsResult`.
@@ -208,7 +210,7 @@ class PredictionAnalyticsService:
 
         max_rows = settings.REPORT_EXPORT_MAX_ROWS
         total_records = await self._history_repository.count_all(
-            filters=filters, user_id=user_id
+            filters=filters, user_id=user_id, demo_only=demo_only
         )
         self._validator.validate_export_limit(
             user_id=label, total_records=total_records, max_rows=max_rows
@@ -219,6 +221,7 @@ class PredictionAnalyticsService:
             offset=0,
             filters=filters,
             user_id=user_id,
+            demo_only=demo_only,
         )
 
         result = self._build_analytics_safely(user_id=label, history=history)

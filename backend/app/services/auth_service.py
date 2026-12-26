@@ -25,6 +25,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.auth import RegisterRequest
 from app.services.jwt_service import JWTService, TokenType
 from app.services.password_service import PasswordService
+from app.utils.client_address import address_group
 from app.utils.security import hash_token
 
 
@@ -94,6 +95,12 @@ class AuthService:
         await self._session.commit()
         return user, access_token, refresh_token
 
+    async def has_signed_in_from(self, email: str, ip_address: str) -> bool:
+        """Whether this account has signed in from `ip_address` or its network before."""
+        used = await self._refresh_tokens.list_sign_in_addresses(email)
+        group = address_group(ip_address)
+        return group is not None and group in {address_group(address) for address in used}
+
     async def refresh(self, refresh_token: str) -> tuple[str, str]:
         """Exchange a valid, unrevoked refresh token for a new token pair.
 
@@ -143,13 +150,19 @@ class AuthService:
         """Resolve the authenticated `User` for a valid access token.
 
         Raises:
-            InvalidTokenError: If the token is malformed or the user no longer exists.
+            InvalidTokenError: If the token is malformed or its session has ended.
             InactiveUserError: If the account has been deactivated.
         """
         payload = self._jwt.verify_token(access_token, TokenType.ACCESS)
-        user = await self._users.get_by_id(uuid.UUID(payload["sub"]))
+        try:
+            session_id = uuid.UUID(str(payload.get("sid")))
+        except ValueError as exc:
+            raise InvalidTokenError(message="This session has ended.") from exc
+        user = await self._refresh_tokens.get_user_of_open_session(
+            session_id, user_id=uuid.UUID(payload["sub"])
+        )
         if user is None:
-            raise InvalidTokenError(message="User associated with this token no longer exists.")
+            raise InvalidTokenError(message="This session has ended.")
         if not user.is_active:
             raise InactiveUserError()
         return user
@@ -162,10 +175,14 @@ class AuthService:
         user_agent: str | None,
     ) -> tuple[str, str]:
         """Create a new access/refresh token pair and persist the hashed refresh token."""
-        access_token = self._jwt.create_access_token(user_id=user.id, role=user.role.value)
+        session_id = uuid.uuid4()
+        access_token = self._jwt.create_access_token(
+            user_id=user.id, role=user.role.value, session_id=session_id
+        )
         refresh_token = self._jwt.create_refresh_token(user_id=user.id)
 
         refresh_token_record = RefreshToken(
+            id=session_id,
             user_id=user.id,
             token_hash=hash_token(refresh_token),
             expires_at=datetime.now(timezone.utc)

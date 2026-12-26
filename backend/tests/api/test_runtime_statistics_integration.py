@@ -3,14 +3,12 @@
 Exercises only `app.api.v1.predictions.router._build_runtime_statistics`,
 independent of the full HTTP stack, following the same lightweight,
 duck-typed pattern already used throughout `tests/services/`.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/api/test_runtime_statistics_integration.py
 """
 
 from app.api.v1.predictions.responses import RuntimeHealthStatus
 from app.api.v1.predictions.router import _build_runtime_statistics
 from app.ml.prediction.prediction_result import PredictionExecutionStats
+from app.ml.runtime.runtime_state import LoadingStrategy, ModelRuntimeInfo, ModelState
 from app.services.runtime_metadata import RuntimeMetadata
 from app.services.runtime_validator import RuntimeValidationResult
 
@@ -28,14 +26,24 @@ def make_validation_result(
     )
 
 
+def make_model(model_id: str, state: ModelState) -> ModelRuntimeInfo:
+    return ModelRuntimeInfo(
+        model_id=model_id,
+        display_name=model_id.upper(),
+        priority=1,
+        loading_strategy=LoadingStrategy.STARTUP,
+        state=state,
+    )
+
+
 def make_metadata(loaded: int = 2, failed: int = 0) -> RuntimeMetadata:
     return RuntimeMetadata(
         manifest_version="oncovision-manifest-v3",
         runtime_version="1.0.0",
         frameworks=["tensorflow"],
         startup_timestamp="2026-07-20T00:00:00Z",
-        loaded_models=[],
-        failed_models=[],
+        loaded_models=[make_model(f"loaded-{n}", ModelState.READY) for n in range(loaded)],
+        failed_models=[make_model(f"failed-{n}", ModelState.FAILED) for n in range(failed)],
         lazy_models=[],
         loaded_model_count=loaded,
         failed_model_count=failed,
@@ -67,7 +75,7 @@ def check(name: str, condition: bool) -> bool:
     return condition
 
 
-def main() -> None:
+def test_every_case() -> None:
     results: list[bool] = []
 
     # 1. Fully populated request: every ADR-029 field is projected without
@@ -189,18 +197,10 @@ def main() -> None:
     results.append(check(
         "Pre-existing loaded_models/failed_models/total_models fields remain populated",
         runtime_statistics.total_models == 2
-        and runtime_statistics.loaded_models == []
-        and runtime_statistics.failed_models == [],
+        and runtime_statistics.loaded_models == ["LOADED-0", "LOADED-1"]
+        and runtime_statistics.failed_models == []
+        and degraded_statistics.total_models == 2
+        and degraded_statistics.failed_models == ["FAILED-0"],
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
-
-
-if __name__ == "__main__":
-    main()
+    assert all(results), "The captured output names the failed cases"

@@ -5,9 +5,6 @@ Hugging Face download, no TensorFlow) so these tests exercise
 `ImagePreprocessor`'s own resolution and transform logic in isolation,
 following the same fixture pattern used in
 `tests/services/test_runtime_adapter.py`.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/ml/preprocessing/test_image_preprocessor.py
 """
 
 import io
@@ -76,7 +73,7 @@ def run_case(name: str, func, expect_exception=None) -> bool:
         return False
 
 
-def main() -> None:
+def test_every_case() -> None:
     results: list[bool] = []
 
     registry = make_registry(
@@ -191,12 +188,4 @@ def main() -> None:
         isinstance(jpeg_result.preprocessing_time_ms, float) and jpeg_result.preprocessing_time_ms >= 0,
     ))
 
-    total = len(results)
-    passed = sum(1 for r in results if r)
-    print(f"\n{passed}/{total} checks passed.")
-    if passed != total:
-        raise SystemExit(1)
-
-
-if __name__ == "__main__":
-    main()
+    assert all(results), "The captured output names the failed cases"

@@ -35,6 +35,12 @@ export function formatRelativeTime(date: string | Date): string {
   return formatDate(d);
 }
 
+/** For a confidence, which the server sends as 0 to 100. Below 100 it is never rounded up to "100%". */
+export function formatConfidence(percentage: number): string {
+  return `${(percentage < 100 ? Math.min(percentage, 99.9) : 100).toFixed(1)}%`;
+}
+
+/** For a ratio from 0 to 1, such as the agreement of the models. */
 export function formatPercent(value: number, decimals = 1): string {
   return `${(value * 100).toFixed(decimals)}%`;
 }

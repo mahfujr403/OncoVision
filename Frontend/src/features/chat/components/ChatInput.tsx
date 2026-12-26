@@ -89,7 +89,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             disabled={disabled}
-            aria-label="Clinical inquiry input"
+            aria-label="Your question"
             className="w-full max-h-28 bg-transparent resize-none py-2.5 px-3.5 outline-none text-xs sm:text-sm text-text-primary placeholder:text-text-muted disabled:opacity-50 disabled:cursor-not-allowed leading-relaxed"
             rows={1}
           />
@@ -101,18 +101,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           variant="primary"
           size="sm"
           disabled={!message.trim() || disabled}
-          aria-label="Send clinical inquiry"
+          aria-label="Send question"
           className="h-10 w-10 p-0 shrink-0 shadow-xs"
         >
           <Send size={15} aria-hidden="true" />
         </Button>
       </div>
 
-      <div className="flex items-center justify-between px-1 text-[10px] text-text-muted">
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-success"></span>
-          Clinical Knowledge RAG Active
-        </span>
+      <div className="flex justify-end px-1 text-[10px] text-text-muted">
         <span className="hidden sm:inline font-mono">
           Press Enter to send · Shift+Enter for newline
         </span>

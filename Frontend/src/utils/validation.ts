@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Zod would otherwise try to build code from text, which the site's security
+// policy blocks.
+z.config({ jitless: true });
+
 export const emailSchema = z.string().email('Invalid email address');
 
 export const passwordSchema = z
@@ -28,36 +32,11 @@ export const registerSchema = z
     path: ['confirmPassword'],
   });
 
-export const forgotPasswordSchema = z.object({
-  email: emailSchema,
-});
-
 export const updateProfileSchema = z.object({
   name: z.string().min(2),
   institution: z.string().optional(),
   specialty: z.string().optional(),
 });
-
-export const resetPasswordSchema = z
-  .object({
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((d) => d.password === d.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
-
-export const changePasswordSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((d) => d.newPassword === d.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
 
 export const verifyEmailSchema = z.object({
   token: z.string().min(1, 'Verification token is required'),
@@ -65,8 +44,5 @@ export const verifyEmailSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type RegisterFormData = z.infer<typeof registerSchema>;
-export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export type UpdateProfileFormData = z.infer<typeof updateProfileSchema>;
-export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
-export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 export type VerifyEmailFormData = z.infer<typeof verifyEmailSchema>;

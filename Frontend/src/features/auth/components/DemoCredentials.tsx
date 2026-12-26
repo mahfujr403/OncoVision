@@ -6,9 +6,9 @@ interface Credential {
   password: string;
 }
 
-// Mirrors backend/scripts/seed_demo_users.py — keep these two in sync.
-// The backend only has two roles (admin/user); do not add more here
-// unless the seed script grows a matching account.
+// These sign-ins are public on purpose. Every email here must also be in
+// LOGIN_CARD_EMAILS (backend/app/constants/demo.py), which limits what they
+// can see. Never put a password from the seed script's settings here.
 const DEMO_CREDENTIALS: Credential[] = [
   { role: 'Admin', email: 'recruiter@gmail.com', password: 'DfkZMva7KquGrb5%' },
   { role: 'User', email: 'user@gmail.com', password: 'LW9x387ijkCkSVb^' },
@@ -38,6 +38,7 @@ export function DemoCredentials({ onSelect }: DemoCredentialsProps) {
           </button>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground">Shared demo. Do not upload patient images.</p>
     </div>
   );
 }

@@ -6,9 +6,6 @@ independent of `AIRuntimeManager` or `ModelRegistry` (already covered by
 `tests/services/test_runtime_adapter.py`, `test_runtime_validator.py`, and
 `test_runtime_metadata.py`), following the same fake-based pattern used
 throughout `tests/services/`.
-
-Not wired into a CI runner in this phase; run standalone with:
-    PYTHONPATH=. python3 tests/services/test_prediction_service_runtime_integration.py
 """
 
 import asyncio
@@ -150,7 +147,7 @@ async def run_case(name, coro_factory, expect_exception=None) -> bool:
         return False
 
 
-async def main() -> None:
+async def run_every_case() -> None:
     results: list[bool] = []
 
     user = make_test_user()
@@ -211,6 +208,7 @@ async def main() -> None:
             PipelineStageName.PREPROCESSING,
             PipelineStageName.REQUEST_BUILDING,
             PipelineStageName.PREDICTION_ENGINE,
+            PipelineStageName.RESULT_COLLECTION,
             PipelineStageName.ENSEMBLE,
             PipelineStageName.RESPONSE,
             PipelineStageName.HISTORY,
@@ -289,14 +287,8 @@ async def main() -> None:
         and result_6.runtime_validation.loaded_model_count == 1,
     ))
 
-    print()
-    if all(results):
-        print(f"ALL {len(results)} CASES PASSED")
-    else:
-        failed = len(results) - sum(results)
-        print(f"{failed} / {len(results)} CASES FAILED")
-        raise SystemExit(1)
+    assert all(results), "The captured output names the failed cases"
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+def test_every_case() -> None:
+    asyncio.run(run_every_case())

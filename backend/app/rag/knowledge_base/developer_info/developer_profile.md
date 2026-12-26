@@ -1,30 +1,30 @@
 # Developer Profile: Md. Mahfujur Rahman
 
-## Overview & Identity
-- **Full Name:** Md. Mahfujur Rahman
-- **Title / Role:** Machine Learning Engineer, AI Researcher, and Full-Stack AI Developer
-- **Creator of:** OncoVision AI (Histopathology Cancer Classification Platform)
-- **Location:** Rajshahi, Bangladesh
-- **Specialization:** Deep Learning, Biomedical Computer Vision, Multimodal Feature Fusion
+## Overview
+- **Name:** Md. Mahfujur Rahman
+- **Title:** Machine Learning Engineer
+- **Location:** Bangladesh
+- **Education:** B.Sc. in Computer Science and Engineering, Varendra University
+- **Focus:** computer vision, medical image analysis, and serving models as tested web applications
+- **Creator of:** OncoVision AI, a research prototype for histopathology image classification
 
-## Verified Public Links & Contact Details
+## Public links and contact
 - **Email:** mahfujr403@gmail.com
-- **Portfolio Website:** https://md-mahfujur-rahman.vercel.app/
-- **GitHub Profile:** https://github.com/mahfujr403
-- **LinkedIn Profile:** https://linkedin.com/in/mahfujr403
-- **Project Repository:** https://github.com/mahfujr403/OncoVision
-- **Unavailable Information:** Phone numbers, residential addresses, and private account credentials are not publicly available.
+- **Portfolio:** https://md-mahfujur-rahman.vercel.app/
+- **GitHub:** https://github.com/mahfujr403
+- **LinkedIn:** https://linkedin.com/in/mahfujr403
+- **Project repository:** https://github.com/mahfujr403/OncoVision
+- **Not shared here:** phone number, home address and private account details
 
-## About Md. Mahfujur Rahman
-Md. Mahfujur Rahman is an innovative Machine Learning Engineer and AI Researcher specialized in deep learning, computer vision, and biomedical AI applications. With a strong track record of peer-reviewed research publications in IEEE and Springer Nature, his work focuses on solving critical real-world challenges in cancer histopathology, medical imaging diagnostics, agricultural economics, and aquatic epidemiology.
+## Work on OncoVision AI
+He designed and developed the whole application: the image classification service with TensorFlow Lite models, the FastAPI backend, the assistant with pgvector and Google Gemini, and the React website.
 
-As the creator and lead engineer of **OncoVision AI**, he designed and developed the entire end-to-end architecture—from training high-accuracy deep feature fusion models (99.97%–99.99% accuracy) and optimizing them for edge inference via TensorFlow Lite, to building an asynchronous enterprise FastAPI backend with pgvector RAG and a modern React 19 / TypeScript clinical dashboard.
+## Research
+He is an author of 10 peer-reviewed conference papers published by IEEE and Springer, two of them as first author. The topics are medical images, handwriting and face recognition, fish diseases, food prices and climate data.
 
-## Technical Skills & Expertise
-- **AI & Deep Learning:** Transfer Learning, Convolutional Neural Networks (CNNs), Multimodal Feature Fusion, Residual Networks (ResNet), EfficientNet, DenseNet, MobileNet, Vision Transformers, Time-Series Transformers (Informer).
-- **Computer Vision & Medical Imaging:** Histopathology image analysis (H&E staining), MRI brain tumor classification, biomedical segmentation, image preprocessing, tile/patch extraction.
-- **Machine Learning & Data Science:** Scikit-learn, Pandas, NumPy, Data Preprocessing, Model Evaluation & Cross-Validation, Statistical Analytics.
-- **Frameworks & Deployment:** TensorFlow, Keras, TensorFlow Lite (TFLite), FastAPI, Flask, Docker, Render, Hugging Face Hub, Cloudinary, Gunicorn.
-- **Databases & Vector Stores:** PostgreSQL, pgvector semantic search, SQLAlchemy (asyncpg), MongoDB, MySQL.
-- **Full-Stack Development:** Python 3.10+, JavaScript, TypeScript, React 19, Vite, Tailwind CSS, RESTful APIs, JWT Authentication.
-- **Research & Collaboration:** LaTeX, Git, GitHub, Scientific Paper Writing, Peer-Reviewed Publication Management.
+## Technical skills
+- **Languages:** Python, SQL, TypeScript, JavaScript, C++
+- **Machine learning:** TensorFlow, Keras, TensorFlow Lite, scikit-learn, NumPy, Pandas, convolutional neural networks, transfer learning
+- **Language models and retrieval:** Gemini API, retrieval-augmented generation, embeddings, pgvector
+- **Backend and data:** FastAPI, Flask, PostgreSQL, SQLAlchemy, Alembic, Pydantic
+- **Engineering:** Docker, GitHub Actions, pytest, Git, Hugging Face Hub, React

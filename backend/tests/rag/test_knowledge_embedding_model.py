@@ -157,15 +157,15 @@ class TestAlembicMigration0004:
     """Tests for Alembic revision chain and migration 0004 operations."""
 
     def test_alembic_revision_chain(self) -> None:
-        """Verify revision 0004 is the single current head and links to 0003."""
+        """Verify there is a single head and that 0005 follows 0004, which follows 0003."""
         from alembic.config import Config
         from alembic.script import ScriptDirectory
 
         cfg = Config("alembic.ini")
         script = ScriptDirectory.from_config(cfg)
 
-        heads = script.get_heads()
-        assert heads == ["0004"]
+        assert script.get_heads() == ["0005"]
+        assert script.get_revision("0005").down_revision == "0004"
 
         rev_0004 = script.get_revision("0004")
         assert rev_0004 is not None

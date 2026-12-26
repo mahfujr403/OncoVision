@@ -12,6 +12,7 @@ import { useAnalytics } from '@/hooks/queries/useAnalytics';
 import { useAdminAnalytics } from '@/hooks/queries/useAdminHistory';
 import { usePredictionHistory } from '@/hooks/queries/usePredictionHistory';
 import { useMonitoring } from '@/hooks/queries/useMonitoring';
+import type { MonitoringStatus } from '@/types';
 import { formatRelativeTime } from '@/utils/formatters';
 
 // NOTE: every number and list on this page previously came from hardcoded
@@ -37,7 +38,7 @@ export default function DashboardPage() {
   const analytics = isAdmin ? adminAnalytics : selfAnalytics;
 
   const recent = usePredictionHistory({ page: 1, page_size: 4 });
-  const monitoring = useMonitoring();
+  const monitoring = useMonitoring({ enabled: isAdmin });
 
   return (
     <div className="space-y-6">
@@ -62,11 +63,11 @@ export default function DashboardPage() {
       {/* Stats */}
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-          {isAdmin ? 'Platform-wide Stats' : 'Your Stats'}
+          {!isAdmin ? 'Your Stats' : user?.is_demo ? 'Demo Workspace Stats' : 'Platform-wide Stats'}
         </p>
         {isAdmin && (
           <Badge variant="info" className="text-[10px]">
-            All users, including admins
+            {user?.is_demo ? 'Demo and sample accounts only' : 'All users, including admins'}
           </Badge>
         )}
       </div>
@@ -172,45 +173,11 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Model status */}
         <div className="space-y-3">
-          <SectionTitle
-            title="Model Status"
-            description="Live AI runtime state"
-            action={
-              <Button variant="ghost" size="xs" asChild>
-                <Link to={ROUTES.ADMIN_SYSTEM_HEALTH}>
-                  Details <ArrowRight className="h-3 w-3" />
-                </Link>
-              </Button>
-            }
-          />
-
-          <Card className="space-y-3">
-            {monitoring.isLoading || !monitoring.data ? (
-              <Skeleton className="h-24 w-full" />
-            ) : (
-              <>
-                <div className="flex items-center gap-2 pb-2 border-b border-border">
-                  <div
-                    className={`h-2 w-2 rounded-full ${monitoring.data.runtime.is_operational ? 'bg-success animate-pulse' : 'bg-warning'}`}
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {monitoring.data.runtime.loaded_model_count}/{monitoring.data.runtime.total_model_count} models
-                    loaded
-                  </span>
-                </div>
-                {monitoring.data.runtime.models.map((m) => (
-                  <div key={m.model_id} className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-medium truncate">{m.display_name}</span>
-                    <Badge variant={m.is_available ? 'success' : 'destructive'} dot className="text-[10px] capitalize">
-                      {m.state}
-                    </Badge>
-                  </div>
-                ))}
-              </>
-            )}
-          </Card>
+          {/* The server answers GET /monitoring for admins only */}
+          {isAdmin && (
+            <ModelStatus data={monitoring.data} failed={monitoring.isError} />
+          )}
 
           {/* Quick actions */}
           <Card className="space-y-2" padding="sm">
@@ -219,7 +186,7 @@ export default function DashboardPage() {
               {[
                 { label: 'New prediction', icon: <Microscope className="h-3.5 w-3.5" />, to: ROUTES.PREDICT },
                 { label: 'Compare cases', icon: <Activity className="h-3.5 w-3.5" />, to: ROUTES.COMPARISON },
-                { label: 'Run benchmark', icon: <Brain className="h-3.5 w-3.5" />, to: ROUTES.BENCHMARK },
+                { label: 'Model evaluation', icon: <Brain className="h-3.5 w-3.5" />, to: ROUTES.BENCHMARK },
               ].map((a) => (
                 <Link
                   key={a.label}
@@ -235,5 +202,50 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ModelStatus({ data, failed }: { data?: MonitoringStatus; failed: boolean }) {
+  return (
+    <>
+      <SectionTitle
+        title="Model Status"
+        description="Live AI runtime state"
+        action={
+          <Button variant="ghost" size="xs" asChild>
+            <Link to={ROUTES.ADMIN_SYSTEM_HEALTH}>
+              Details <ArrowRight className="h-3 w-3" />
+            </Link>
+          </Button>
+        }
+      />
+
+      <Card className="space-y-3">
+        {data ? (
+          <>
+            <div className="flex items-center gap-2 pb-2 border-b border-border">
+              <div
+                className={`h-2 w-2 rounded-full ${data.runtime.is_operational ? 'bg-success animate-pulse' : 'bg-warning'}`}
+              />
+              <span className="text-xs text-muted-foreground">
+                {data.runtime.loaded_model_count}/{data.runtime.total_model_count} models loaded
+              </span>
+            </div>
+            {data.runtime.models.map((m) => (
+              <div key={m.model_id} className="flex items-center justify-between">
+                <span className="text-xs font-mono font-medium truncate">{m.display_name}</span>
+                <Badge variant={m.is_available ? 'success' : 'destructive'} dot className="text-[10px] capitalize">
+                  {m.state}
+                </Badge>
+              </div>
+            ))}
+          </>
+        ) : failed ? (
+          <p className="text-xs text-muted-foreground">The model status could not be loaded.</p>
+        ) : (
+          <Skeleton className="h-24 w-full" />
+        )}
+      </Card>
+    </>
   );
 }

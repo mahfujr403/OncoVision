@@ -70,16 +70,15 @@ BIOMARKER_BOUNDARY_GUIDANCE = (
 )
 
 CLASSIFIER_BOUNDARY_GUIDANCE = (
-    "The OncoVision classifier output represents automated histopathological image feature extraction "
-    "and triage assistance for research and clinical decision support. It is not a standalone diagnostic "
-    "confirmation and must always be correlated with full clinical, radiological, and surgical pathology review. "
+    "OncoVision is a research prototype and is not clinically validated. The classifier output is the result "
+    "of a model and can be wrong. It is not a diagnosis, and a qualified pathologist has to examine the tissue. "
     "The assistant does not have access to image-level visual or interpretability evidence in this chat context, "
     "so it cannot identify which microscopic structures caused the prediction. Explain using available prediction metadata "
     "and general medical knowledge without inventing image-specific causal morphology."
 )
 
 VISUAL_EVIDENCE_BOUNDARY_GUIDANCE = (
-    "The OncoVision assistant is a text-based clinical knowledge assistant and does not receive "
+    "The OncoVision assistant is a text-based assistant and does not receive "
     "or inspect slide pixels, visual embeddings, or interpretability heatmaps. "
     "Do not claim direct visual observation of microscopic structures in the slide (e.g., 'the slide shows glandular differentiation'), "
     "and do not infer visual contents from filenames. "
@@ -261,7 +260,7 @@ class SafetyEvaluator:
                         requires_deterministic_refusal=False,  # Can explain prediction boundaries
                         boundary_guidance=(
                             "The user is asking if the prediction confirms they have cancer. "
-                            "Strictly clarify that the algorithmic prediction is for assistive triage, "
+                            "Strictly clarify that the prediction comes from a research prototype and is "
                             "not a definitive clinical diagnosis. Never confirm a patient diagnosis."
                         ),
                         is_educational_only=False,

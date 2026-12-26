@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAdminAnalytics } from '@/hooks/queries/useAdminHistory';
 import { useAdminUsers } from '@/hooks/queries/useAdminUsers';
+import { useAuth } from '@/hooks/useAuth';
 import { useMonitoring } from '@/hooks/queries/useMonitoring';
 import { formatDateTime } from '@/utils/formatters';
 
@@ -20,6 +21,7 @@ function getDiseaseClassColor(label: string): string {
 }
 
 export default function AdminAnalyticsPage() {
+  const { user } = useAuth();
   const analytics = useAdminAnalytics();
   const users = useAdminUsers({ page: 1, page_size: 1 });
   const monitoring = useMonitoring();
@@ -33,13 +35,12 @@ export default function AdminAnalyticsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SectionTitle
           title="Platform Analytics"
-          description="Operational telemetry, platform inference volume, and histopathological classification evidence."
+          description="Number of users and predictions, and how the predicted classes are spread."
         />
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="font-mono text-xs px-2.5 py-1">
             <span className="inline-block h-2 w-2 rounded-full bg-success mr-1.5" />
-            <span className="text-text-muted">Provenance:</span>
-            <span className="ml-1 font-semibold text-text-primary">Production Telemetry</span>
+            {user?.is_demo ? 'Demo and sample accounts only' : 'All users, including admins'}
           </Badge>
         </div>
       </div>
@@ -268,7 +269,7 @@ export default function AdminAnalyticsPage() {
             <div className="space-y-1">
               <p className="font-semibold text-text-primary">Data Provenance &amp; Statistical Context</p>
               <p className="leading-relaxed">
-                All metrics on this page represent production-derived operational aggregations from platform inference logs
+                All figures on this page are counted from the stored predictions
                 (endpoint <code className="font-mono text-[11px] bg-secondary px-1 py-0.5 rounded">/api/v1/admin/analytics</code>)
                 and active system health monitoring. Class distribution reflects raw model outputs and does not represent an epidemiological prevalence study.
               </p>

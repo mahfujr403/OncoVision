@@ -36,7 +36,7 @@ export function PredictionWorkspace({
             Model Configuration
           </h2>
           <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-            6 models active
+            3 models
           </span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">

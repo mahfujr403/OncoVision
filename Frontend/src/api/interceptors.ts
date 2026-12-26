@@ -28,25 +28,6 @@ export function clearTokens(): void {
 // itself, so refreshing never recurses through the 401 handler below.
 const refreshClient = axios.create({ baseURL: API_BASE_URL, timeout: 30_000 });
 
-// --- Single-flight refresh + pending-request queue --------------------------
-// Prevents concurrent 401s from firing multiple /auth/refresh calls and
-// queues requests that arrive while a refresh is already in progress, per
-// project rule: "no duplicate refresh requests, queue requests during
-// refresh, avoid infinite refresh loops."
-let isRefreshing = false;
-let refreshWaiters: Array<(token: string | null) => void> = [];
-
-function onRefreshed(token: string | null): void {
-  refreshWaiters.forEach((resolve) => resolve(token));
-  refreshWaiters = [];
-}
-
-function waitForRefresh(): Promise<string | null> {
-  return new Promise((resolve) => {
-    refreshWaiters.push(resolve);
-  });
-}
-
 async function performRefresh(): Promise<string | null> {
   const refreshToken = getRefreshToken();
   if (!refreshToken) return null;
@@ -58,11 +39,30 @@ async function performRefresh(): Promise<string | null> {
     );
     const data = response.data.data;
     if (!data) return null;
+    // Someone who signed out in the meantime must stay signed out.
+    if (getRefreshToken() !== refreshToken) return getAccessToken();
     setTokens(data.access_token, data.refresh_token);
     return data.access_token;
   } catch {
-    return null;
+    // Another tab may have renewed the session first.
+    return getRefreshToken() !== refreshToken ? getAccessToken() : null;
   }
+}
+
+let renewal: Promise<string | null> | null = null;
+
+/**
+ * Returns a token to use after the server refused `refusedToken`, or null when
+ * the session has ended. Requests share one renewal, because each renewal ends
+ * the session before it.
+ */
+export function renewSession(refusedToken: string | null): Promise<string | null> {
+  const current = getAccessToken();
+  if (current && current !== refusedToken) return Promise.resolve(current);
+  renewal ??= performRefresh().finally(() => {
+    renewal = null;
+  });
+  return renewal;
 }
 
 function redirectToLogin(): void {
@@ -99,18 +99,8 @@ export function setupInterceptors(instance: AxiosInstance): void {
       if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
         originalRequest._retry = true;
 
-        if (isRefreshing) {
-          // A refresh is already in flight — wait for it instead of firing another.
-          const token = await waitForRefresh();
-          if (!token) return Promise.reject(buildApiError(error));
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return instance(originalRequest);
-        }
-
-        isRefreshing = true;
-        const newToken = await performRefresh();
-        isRefreshing = false;
-        onRefreshed(newToken);
+        const refusedToken = String(originalRequest.headers.Authorization ?? '').replace('Bearer ', '');
+        const newToken = await renewSession(refusedToken);
 
         if (!newToken) {
           redirectToLogin();

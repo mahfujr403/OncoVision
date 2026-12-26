@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import RequestRefusedError
 from app.database.session import get_db
 from app.dependencies.auth import get_current_active_user
 from app.models.user import User
@@ -36,7 +37,7 @@ async def generate_summary(
             language=request.language
         )
         return success_response(data=result, message="Summary generated successfully")
-    except ValueError as e:
+    except RequestRefusedError as e:
         return error_response(message=str(e), status_code=status.HTTP_404_NOT_FOUND)
     except Exception as e:
         logger.error("Error generating prediction summary: %s", e, exc_info=True)
@@ -62,7 +63,7 @@ async def get_summary(
             user_id=current_user.id,
         )
         return success_response(data=result, message="Summary retrieved successfully")
-    except ValueError as e:
+    except RequestRefusedError as e:
         return error_response(message=str(e), status_code=status.HTTP_404_NOT_FOUND)
     except Exception as e:
         logger.error("Error retrieving prediction summary: %s", e, exc_info=True)

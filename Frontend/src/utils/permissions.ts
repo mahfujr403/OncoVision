@@ -7,7 +7,6 @@ export type Permission =
   | 'reports:view'
   | 'saved-cases:view'
   | 'favorites:view'
-  | 'notifications:view'
   | 'profile:view'
   | 'settings:view'
   | 'change-password:view'
@@ -31,7 +30,6 @@ const GENERAL_PERMISSIONS: Permission[] = [
   'reports:view',
   'saved-cases:view',
   'favorites:view',
-  'notifications:view',
   'profile:view',
   'settings:view',
   'change-password:view',

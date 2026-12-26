@@ -33,9 +33,11 @@ async def health_check():
 async def readiness_check():
     """Verify application readiness for handling requests."""
     try:
-        readiness_data = await check_readiness()
+        readiness = await check_readiness()
+        if readiness["pgvector"] != "available":
+            logger.warning("Readiness check: the pgvector extension is not available.")
         return success_response(
-            data={"status": "ready", **readiness_data},
+            data={"status": "ready"},
             message="Service dependencies are ready.",
         )
     except Exception as e:
@@ -43,6 +45,5 @@ async def readiness_check():
         return error_response(
             message="Service dependencies are not ready.",
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            data={"status": "unready", "database": "disconnected"},
         )
 

@@ -12,9 +12,12 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from app.core.logging import get_logger
 from app.core.settings import get_settings
 from app.ml.exceptions import ModelManifestError
 from app.ml.schemas import ModelManifest
+
+logger = get_logger(__name__)
 
 
 def load_manifest_file(path: Path) -> dict[str, Any]:
@@ -24,13 +27,15 @@ def load_manifest_file(path: Path) -> dict[str, Any]:
         ModelManifestError: If the file does not exist or is not valid JSON.
     """
     if not path.is_file():
-        raise ModelManifestError(f"Model manifest file not found at '{path}'.")
+        logger.error("Model manifest file not found at '%s'.", path)
+        raise ModelManifestError("Model manifest file not found.")
 
     try:
         with path.open("r", encoding="utf-8") as manifest_file:
             return json.load(manifest_file)
     except json.JSONDecodeError as exc:
-        raise ModelManifestError(f"Model manifest file is not valid JSON: {exc}") from exc
+        logger.error("Model manifest file '%s' is not valid JSON: %s", path, exc)
+        raise ModelManifestError("Model manifest file is not valid JSON.") from exc
 
 
 def parse_manifest(raw_manifest: dict[str, Any]) -> ModelManifest:
@@ -42,10 +47,11 @@ def parse_manifest(raw_manifest: dict[str, Any]) -> ModelManifest:
     try:
         return ModelManifest.model_validate(raw_manifest)
     except ValidationError as exc:
-        raise ModelManifestError(
-            message="Model manifest failed schema validation.",
-            errors=exc.errors(include_url=False, include_context=False),
-        ) from exc
+        logger.error(
+            "Model manifest failed schema validation: %s",
+            exc.errors(include_url=False, include_context=False, include_input=False),
+        )
+        raise ModelManifestError("Model manifest failed schema validation.") from exc
 
 
 def validate_manifest_integrity(manifest: ModelManifest) -> None:

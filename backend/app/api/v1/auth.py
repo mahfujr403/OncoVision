@@ -13,7 +13,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.constants.app import TAG_AUTH
+from app.constants.demo import LOGIN_CARD_EMAILS, is_demo_account
 from app.core.config import settings
+from app.core.exceptions import ForbiddenError
 from app.dependencies.auth import get_current_active_user
 from app.dependencies.services import get_auth_service
 from app.llm.rate_limiter import RateLimiter
@@ -28,30 +30,23 @@ from app.schemas.auth import (
 )
 from app.schemas.user import UserResponse
 from app.services.auth_service import AuthService
+from app.utils.client_address import address_group, client_address
 from app.utils.response import success_response
 
 router = APIRouter(prefix="/auth", tags=[TAG_AUTH])
 
 # Dedicated, independent sliding window rate limiters (Phase 6.1-D)
 _login_rate_limiter = RateLimiter()
+# Kept apart: a limiter drops everything older than the window it is asked about.
+_account_rate_limiter = RateLimiter()
 _register_rate_limiter = RateLimiter()
-
-
-def _extract_client_ip(request: Request) -> str:
-    """Extract client IP address reliably, preferring X-Forwarded-For when behind a proxy."""
-    forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    if request.client and request.client.host:
-        return request.client.host
-    return "unknown"
 
 
 def _client_context(request: Request) -> dict[str, str | None]:
     """Extract device name, IP address, and user agent from a request."""
     return {
         "device_name": request.headers.get("X-Device-Name"),
-        "ip_address": _extract_client_ip(request),
+        "ip_address": client_address(request),
         "user_agent": request.headers.get("User-Agent"),
     }
 
@@ -73,7 +68,7 @@ async def register(
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ):
     """Register a new user account."""
-    client_ip = _extract_client_ip(request)
+    client_ip = address_group(client_address(request))
     normalized_email = payload.email.strip().lower()
 
     # Rate limiting enforcement (in-memory sliding window)
@@ -129,7 +124,7 @@ async def login(
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ):
     """Authenticate a user and issue an access/refresh token pair."""
-    client_ip = _extract_client_ip(request)
+    client_ip = address_group(client_address(request))
     normalized_email = payload.email.strip().lower()
 
     # Rate limiting enforcement (in-memory sliding window)
@@ -171,11 +166,37 @@ async def login(
     )
 
     context = _client_context(request)
+
+    # The address limit cannot stop guesses that are spread over many addresses.
+    # The password of a login card account is public, so there a limit would
+    # only let one visitor shut out all the others.
+    account_key = f"account:{normalized_email}"
+    if normalized_email not in LOGIN_CARD_EMAILS:
+        allowed = await _account_rate_limiter.check_rate_limit(
+            account_key,
+            max_requests=settings.AUTH_LOGIN_ACCOUNT_RATE_LIMIT_MAX_REQUESTS,
+            window_seconds=settings.AUTH_LOGIN_ACCOUNT_RATE_LIMIT_WINDOW_SECONDS,
+        )
+        # An attack must not lock out the owner, so an address that this account
+        # has used before may continue under the address limit alone.
+        if not allowed and not await auth_service.has_signed_in_from(
+            payload.email, context["ip_address"]
+        ):
+            retry_after = _account_rate_limiter.get_retry_after(
+                account_key, settings.AUTH_LOGIN_ACCOUNT_RATE_LIMIT_WINDOW_SECONDS
+            )
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many authentication requests. Please try again later.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
     user, access_token, refresh_token = await auth_service.login(
         email=payload.email,
         password=payload.password,
         **context,
     )
+    _account_rate_limiter.forget(account_key)
     response_data = LoginResponse(
         user=UserResponse.model_validate(user),
         access_token=access_token,
@@ -222,6 +243,11 @@ async def logout_all(
     auth_service: Annotated[AuthService, Depends(get_auth_service)],
 ):
     """Log out of all devices by revoking every active refresh token."""
+    if is_demo_account(current_user):
+        # Everyone who tries the demo shares this account.
+        raise ForbiddenError(
+            message="This is a shared demo account. Use the normal sign-out instead."
+        )
     await auth_service.logout_all_devices(current_user.id)
     return success_response(message="Logged out from all devices successfully.")
 

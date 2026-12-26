@@ -29,7 +29,7 @@ const STATUS_CONFIG: Record<WorkspaceStatus, StatusConfig> = {
   processing: {
     icon: <Loader2 className="h-4 w-4 animate-spin" />,
     label: 'Ensemble AI processing…',
-    description: 'Ensemble models are running in parallel.',
+    description: 'The models run one after another.',
     color: 'text-accent',
     animate: false,
   },

@@ -84,6 +84,10 @@ class RateLimiter:
         delay = (earliest_ts + window_seconds) - current_time
         return max(1, int(delay) + 1)
 
+    def forget(self, user_id: str) -> None:
+        """Clear the count of one user/key."""
+        self.requests.pop(user_id, None)
+
     def reset(self) -> None:
         """Clear all tracked request timestamps (useful for test isolation)."""
         self.requests.clear()

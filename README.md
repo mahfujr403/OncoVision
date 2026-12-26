@@ -14,8 +14,8 @@
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.10-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![pgvector](https://img.shields.io/badge/pgvector-Vector%20Similarity-336791?style=flat-square&logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
@@ -74,6 +74,7 @@ OncoVision AI lets you upload a histopathology image and get a prediction across
 ### Key Features
 
 - **Multi-Model Ensemble Prediction**: Weighted ensemble of MobileNetV2, DenseNet121 and an EfficientNetV2B0 + ResNet50 feature-fusion model, with a model agreement score and a flag for low confidence.
+- **Tissue Check**: Pictures that do not look like H&E stained tissue are refused before any model runs. How it was measured is in the [Backend README](./backend/README.md#tissue-check).
 - **AI Summary**: A short AI-generated explanation of a prediction, made on request and saved in PostgreSQL.
 - **Context-Aware Prediction Chat**: Interactive multi-turn chat anchored to an individual prediction, explaining model agreement and class probabilities.
 - **RAG Knowledge Assistant**: Retrieval-Augmented Generation using Google Gemini embeddings (`gemini-embedding-2`) and PostgreSQL `pgvector` cosine similarity search over an oncology knowledge base (covering colon/lung cancer, cellular morphology, H&E staining, and platform architecture).
@@ -87,7 +88,7 @@ OncoVision AI lets you upload a histopathology image and get a prediction across
 - Research prototype. It is not clinically validated and must not be used for diagnosis.
 - It knows five classes from the LC25000 dataset. It has not been tested on an independent dataset.
 - Scores are normalised, not calibrated. A high score does not mean a high chance of being right.
-- It does not yet reject pictures that are not tissue. Any picture gets one of the five classes.
+- The tissue check cannot tell organs apart. Stained tissue from another organ still gets one of the five classes.
 - The free demo server has little memory, so not every model may load there. Each result lists the models that were used.
 - Training code and a full evaluation are not in this repository yet.
 
@@ -130,9 +131,9 @@ for the frontend's component design.
 | Layer | Stack |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4, shadcn/ui (Radix primitives), TanStack Query, Axios, React Router, React Hook Form + Zod, Framer Motion, Lucide Icons |
-| Backend | Python 3.10, FastAPI, Pydantic v2, SQLAlchemy (async) + Alembic, PyJWT, TensorFlow Lite runtime 2.14, ReportLab, Google GenAI SDK (`google-genai`), `pgvector` |
+| Backend | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy (async) + Alembic, PyJWT, TensorFlow Lite runtime 2.14, ReportLab, Google GenAI SDK (`google-genai`), `pgvector` |
 | LLM & RAG | Google Gemini (`gemini-3.5-flash-lite`, fallback cascade to 3.x series), `gemini-embedding-2` (768 dimensions), PostgreSQL `pgvector` cosine similarity retrieval |
-| Database | PostgreSQL with `pgvector` extension (Neon in production; `postgres:16-alpine` with pgvector locally) |
+| Database | PostgreSQL with `pgvector` extension (Neon in production; `pgvector/pgvector:pg16` locally) |
 | Model storage | Hugging Face Hub (checksum-verified downloads, on-disk cache) |
 | Infra | Docker / Docker Compose, Nginx (frontend static serving); deployed on Netlify (frontend), Render (backend), Neon (database) |
 
@@ -171,12 +172,9 @@ cp backend/.env.example backend/.env
 
 # 2. Build and start everything (PostgreSQL + backend + frontend)
 docker compose up --build
-
-# 3. Run database migrations (first run only, in a second terminal)
-docker compose exec backend python -m alembic upgrade head
 ```
 
-> **Note:** The backend automatically applies migrations and checks knowledge base ingestion on startup, so the tables and embeddings will initialize seamlessly!
+> **Note:** The backend creates and updates the tables at each start. It loads the assistant's knowledge texts only if `AUTO_INGEST_ON_STARTUP=true` and `GOOGLE_API_KEY` is set.
 
 | Service | URL | Notes |
 |---|---|---|
@@ -186,7 +184,7 @@ docker compose exec backend python -m alembic upgrade head
 
 What `docker-compose.yml` sets up:
 
-- **`db`** — `postgres:16-alpine`, with a healthcheck the `backend` service
+- **`db`** — `pgvector/pgvector:pg16`, with a healthcheck the `backend` service
   waits on before starting.
 - **`backend`** — built from `backend/Dockerfile` (multi-stage, non-root
   runtime user, container healthcheck against `GET /api/v1/health`),
@@ -233,8 +231,9 @@ Each service owns its configuration:
     - `LLM_EMBEDDING_MODEL`: Embedding model (`gemini-embedding-2`).
     - `LLM_MAX_TOKENS`: Generation token cap (default `512`).
     - `LLM_TEMPERATURE`: Sampling temperature (default `0.2`).
-    - `RAG_TOP_K`: Number of context documents to retrieve (default `3`).
-    - `RAG_SIMILARITY_THRESHOLD`: Minimum cosine similarity score (default `0.7`).
+    - `RAG_TOP_K`: Number of context documents to retrieve (default `4`).
+    - `RAG_SIMILARITY_THRESHOLD`: Minimum cosine similarity score (default `0.55`).
+    - `AUTO_INGEST_ON_STARTUP`: Load new and changed knowledge texts at each start (default `false`).
     - `CHAT_RATE_LIMIT_MAX_REQUESTS`: Rate limit per hour (default `20`).
 - **Frontend** (`Frontend/.env`):
   - `VITE_API_URL`: Base API URL (e.g. `http://localhost:8000/api/v1`).
@@ -248,7 +247,7 @@ Once the backend is running, interactive docs are available at:
 - Swagger UI — `http://localhost:8000/docs`
 - ReDoc — `http://localhost:8000/redoc`
 - OpenAPI schema — `http://localhost:8000/openapi.json`
-- LLM Diagnostic — `http://localhost:8000/api/v1/system/test-llm`
+- LLM Diagnostic — `http://localhost:8000/api/v1/system/test-llm` (administrators only)
 
 ## Testing
 
@@ -258,7 +257,13 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests -v
 ```
 
-See the [Backend README](./backend/README.md#testing) for test suite organization.
+```bash
+cd Frontend
+npm install
+npm test
+```
+
+See the [Backend README](./backend/README.md#testing) for how the tests are organised.
 
 ## Disclaimer
 

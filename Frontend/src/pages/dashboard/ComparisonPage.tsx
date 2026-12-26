@@ -21,7 +21,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { DemoDataBanner } from '@/components/ui/DemoDataBanner';
 import { usePredictionHistory, usePredictionHistoryDetail } from '@/hooks/queries/usePredictionHistory';
 import { useSystemModels } from '@/hooks/queries/useSystemModels';
-import { formatPercent, formatInferenceTime, formatDateTime } from '@/utils/formatters';
+import { formatConfidence, formatPercent, formatInferenceTime, formatDateTime } from '@/utils/formatters';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 
@@ -130,7 +130,7 @@ export default function ComparisonPage() {
             )}
           </div>
           <p className="mt-1 text-sm text-text-muted">
-            Compare available inference architectures and their observed prediction behavior across clinical evaluations.
+            Compare how the models answered for the same picture.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -152,14 +152,13 @@ export default function ComparisonPage() {
       {/* Investigational Research Disclaimer Banner */}
       <div
         role="region"
-        aria-label="Investigational Disclaimer"
+        aria-label="Research disclaimer"
         className="flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-raised/60 p-3.5 text-xs text-text-secondary"
       >
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
         <div className="space-y-0.5 leading-relaxed">
-          <span className="font-semibold text-text-primary">Investigational Evaluation Context: </span>
-          Model comparisons report observed architecture predictions, posterior confidence scores, and cross-model agreement distributions.
-          Comparative metrics do not establish clinical superiority or standalone diagnostic effectiveness.
+          <span className="font-semibold text-text-primary">Research use only: </span>
+          This page shows what each model answered, its confidence, and how far the models agree. It does not show which model is right more often.
         </div>
       </div>
 
@@ -207,7 +206,7 @@ export default function ComparisonPage() {
             >
               {cases.map((c) => (
                 <option key={c.history_id} value={c.history_id}>
-                  {c.image_filename} — {normalizeDiseaseLabel(c.predicted_class)} ({formatPercent(c.confidence)})
+                  {c.image_filename} — {normalizeDiseaseLabel(c.predicted_class)} ({formatConfidence(c.confidence)})
                 </option>
               ))}
             </select>
@@ -313,7 +312,7 @@ export default function ComparisonPage() {
                     <Activity className="h-4 w-4 text-primary" />
                   </div>
                   <div className="text-lg font-semibold font-mono tabular-nums text-text-primary">
-                    {formatPercent(caseDetail.confidence)}
+                    {formatConfidence(caseDetail.confidence)}
                   </div>
                   <p className="text-[11px] text-text-muted">
                     Posterior probability for consensus classification
@@ -397,7 +396,7 @@ export default function ComparisonPage() {
 
                 {filteredPredictions.length === 0 ? (
                   <Card className="p-8 text-center text-xs text-text-muted">
-                    No individual model predictions were recorded for this case. Individual predictions require the pipeline to run with model telemetry enabled.
+                    No individual model predictions were recorded for this case. They are saved only if they were requested with the prediction.
                   </Card>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -441,7 +440,7 @@ export default function ComparisonPage() {
                             <div className="space-y-0.5">
                               <span className="text-[11px] text-text-muted">Confidence</span>
                               <div className="font-mono font-semibold tabular-nums text-text-primary">
-                                {formatPercent(entry.confidence)}
+                                {formatConfidence(entry.confidence)}
                               </div>
                             </div>
                             <div className="space-y-0.5">
@@ -508,7 +507,7 @@ export default function ComparisonPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right font-mono font-medium tabular-nums text-text-primary">
-                            {formatPercent(entry.confidence)}
+                            {formatConfidence(entry.confidence)}
                           </TableCell>
                           <TableCell className="text-right font-mono tabular-nums text-text-muted">
                             {formatInferenceTime(entry.inference_time_ms)}
@@ -545,20 +544,20 @@ export default function ComparisonPage() {
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-mono font-medium text-text-primary">{entry.model_name}</span>
                           <span className="font-mono tabular-nums text-text-muted">
-                            {formatPercent(entry.confidence)}
+                            {formatConfidence(entry.confidence)}
                           </span>
                         </div>
                         <div
                           className="h-2 w-full rounded-full bg-surface-raised overflow-hidden"
                           role="progressbar"
                           aria-label={`Confidence for ${entry.model_name}`}
-                          aria-valuenow={Math.round(entry.confidence * 100)}
+                          aria-valuenow={Math.round(entry.confidence)}
                           aria-valuemin={0}
                           aria-valuemax={100}
                         >
                           <div
                             className="h-full rounded-full bg-primary transition-all duration-300"
-                            style={{ width: `${Math.min(100, Math.max(0, entry.confidence * 100))}%` }}
+                            style={{ width: `${Math.min(100, Math.max(0, entry.confidence))}%` }}
                           />
                         </div>
                       </div>
@@ -597,7 +596,7 @@ export default function ComparisonPage() {
               >
                 {cases.map((c) => (
                   <option key={c.history_id} value={c.history_id}>
-                    {c.image_filename} — {normalizeDiseaseLabel(c.predicted_class)} ({formatPercent(c.confidence)})
+                    {c.image_filename} — {normalizeDiseaseLabel(c.predicted_class)} ({formatConfidence(c.confidence)})
                   </option>
                 ))}
               </select>
@@ -617,7 +616,7 @@ export default function ComparisonPage() {
               >
                 {cases.map((c) => (
                   <option key={c.history_id} value={c.history_id}>
-                    {c.image_filename} — {normalizeDiseaseLabel(c.predicted_class)} ({formatPercent(c.confidence)})
+                    {c.image_filename} — {normalizeDiseaseLabel(c.predicted_class)} ({formatConfidence(c.confidence)})
                   </option>
                 ))}
               </select>
@@ -648,7 +647,7 @@ export default function ComparisonPage() {
                     <div className="flex justify-between border-b border-border-subtle py-1.5">
                       <span className="text-text-muted">Confidence</span>
                       <span className="font-mono font-medium tabular-nums text-text-primary">
-                        {formatPercent(slotADetail.confidence)}
+                        {formatConfidence(slotADetail.confidence)}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-border-subtle py-1.5">
@@ -708,7 +707,7 @@ export default function ComparisonPage() {
                     <div className="flex justify-between border-b border-border-subtle py-1.5">
                       <span className="text-text-muted">Confidence</span>
                       <span className="font-mono font-medium tabular-nums text-text-primary">
-                        {formatPercent(slotBDetail.confidence)}
+                        {formatConfidence(slotBDetail.confidence)}
                       </span>
                     </div>
                     <div className="flex justify-between border-b border-border-subtle py-1.5">
@@ -801,14 +800,14 @@ export default function ComparisonPage() {
                   <TableRow>
                     <TableCell className="font-medium text-text-primary">Confidence Score</TableCell>
                     <TableCell className="font-mono tabular-nums">
-                      {slotADetail ? formatPercent(slotADetail.confidence) : '—'}
+                      {slotADetail ? formatConfidence(slotADetail.confidence) : '—'}
                     </TableCell>
                     <TableCell className="font-mono tabular-nums">
-                      {slotBDetail ? formatPercent(slotBDetail.confidence) : '—'}
+                      {slotBDetail ? formatConfidence(slotBDetail.confidence) : '—'}
                     </TableCell>
                     <TableCell className="text-xs text-text-muted">
                       {slotADetail && slotBDetail
-                        ? `Δ ${(Math.abs(slotADetail.confidence - slotBDetail.confidence) * 100).toFixed(1)}%`
+                        ? `Δ ${Math.abs(slotADetail.confidence - slotBDetail.confidence).toFixed(1)} points`
                         : '—'}
                     </TableCell>
                   </TableRow>

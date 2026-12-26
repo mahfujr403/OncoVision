@@ -8,7 +8,6 @@ import {
   FileText,
   Bookmark,
   Star,
-  Bell,
   User,
   Settings,
   Users,
@@ -93,7 +92,7 @@ function buildNavGroups(role: ReturnType<typeof useAuth>["role"]): NavGroup[] {
         to: ROUTES.COMPARISON,
       },
       {
-        label: "Benchmark",
+        label: "Evaluation",
         icon: <BarChart3 className="h-4 w-4" />,
         to: ROUTES.BENCHMARK,
       },
@@ -126,11 +125,6 @@ function buildNavGroups(role: ReturnType<typeof useAuth>["role"]): NavGroup[] {
   groups.push({
     label: "System",
     items: [
-      {
-        label: "Notifications",
-        icon: <Bell className="h-4 w-4" />,
-        to: ROUTES.NOTIFICATIONS,
-      },
       {
         label: "Profile",
         icon: <User className="h-4 w-4" />,
@@ -222,7 +216,7 @@ export function Sidebar({
         <div className="flex items-center gap-3 px-3.5 h-14 border-b border-border shrink-0 bg-surface">
           <BrandLogo
             collapsed={isCollapsed}
-            subtitle="Clinical Intelligence"
+            subtitle="Research prototype"
             className="flex-1 min-w-0"
           />
           {!mobile && (
@@ -247,7 +241,7 @@ export function Sidebar({
         {/* Navigation List */}
         <nav
           className="flex-1 overflow-y-auto py-3 px-2 space-y-4 focus-visible:outline-none"
-          aria-label="Clinical workspace navigation"
+          aria-label="Main navigation"
         >
           {groups.map((group) => (
             <NavGroupSection

@@ -33,6 +33,9 @@ from app.rag.provenance import (
 
 logger = logging.getLogger(__name__)
 
+# Short texts about OncoVision, its developer and the two cancers. The medical texts are a separate collection.
+OWN_KNOWLEDGE_FOLDER = Path(__file__).resolve().parent / "knowledge_base"
+
 # Fixed embedding specifications (Phase 1 & 2 contract)
 EXPECTED_EMBEDDING_MODEL = "gemini-embedding-2"
 EXPECTED_EMBEDDING_DIMENSION = 768
@@ -517,6 +520,42 @@ class DocumentIngestionPipeline:
             force=True,
             dry_run=dry_run,
         )
+
+
+async def sync_knowledge(session: AsyncSession, embedding_service: EmbeddingService) -> None:
+    """Make the stored texts match the files: the medical texts and `OWN_KNOWLEDGE_FOLDER`.
+
+    A changed file replaces what was stored for it. An unchanged file costs no
+    embedding request, so this can run at every start, and continues where an
+    interrupted run stopped.
+    """
+    errors: list[str] = []
+    changed = unchanged = 0
+    for find_folder in (resolve_corpus_path, lambda: OWN_KNOWLEDGE_FOLDER):
+        try:
+            folder = find_folder()
+        except FileNotFoundError as missing:
+            errors.append(str(missing))
+            continue
+        pipeline = DocumentIngestionPipeline(embedding_service=embedding_service)
+        stats = await pipeline.ingest_directory(folder, session)
+        errors += stats.errors
+        changed += stats.documents_ingested
+        unchanged += stats.documents_skipped
+
+    if errors:
+        logger.error("%d knowledge file(s) could not be stored. Their old text stays in use.", len(errors))
+        return
+
+    # The first release stored texts under other ids and without the model name, so no file replaces them
+    removed = await session.execute(delete(KnowledgeEmbedding).where(KnowledgeEmbedding.embedding_model.is_(None)))
+    await session.commit()
+    logger.info(
+        "The knowledge files are up to date (%d replaced or added, %d unchanged, %d old texts removed).",
+        changed,
+        unchanged,
+        removed.rowcount,
+    )
 
 
 async def run_cli() -> None:

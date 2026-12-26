@@ -59,7 +59,7 @@ class ModelLoader:
             raise
         except Exception as exc:
             logger.error("Failed to load model '%s' into memory.", entry.id, exc_info=True)
-            raise ModelLoadError(f"Model '{entry.id}' failed to load: {exc}") from exc
+            raise ModelLoadError(f"Model '{entry.id}' failed to load.") from exc
 
     @staticmethod
     def _load_model_sync(entry: ModelManifestEntry, weight_path: Path) -> Any:

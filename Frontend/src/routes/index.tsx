@@ -14,7 +14,6 @@ const LandingPage = lazy(() => import('@/pages/landing/LandingPage'));
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage'));
 
 // Dashboard
@@ -25,7 +24,6 @@ const HistoryDetailPage = lazy(() => import('@/pages/dashboard/HistoryDetailPage
 const ReportsPage = lazy(() => import('@/pages/dashboard/ReportsPage'));
 const SavedCasesPage = lazy(() => import('@/pages/dashboard/SavedCasesPage'));
 const FavoritesPage = lazy(() => import('@/pages/dashboard/FavoritesPage'));
-const NotificationsPage = lazy(() => import('@/pages/dashboard/NotificationsPage'));
 const ProfilePage = lazy(() => import('@/pages/dashboard/ProfilePage'));
 const SettingsPage = lazy(() => import('@/pages/dashboard/SettingsPage'));
 const ChangePasswordPage = lazy(() => import('@/pages/dashboard/ChangePasswordPage'));
@@ -63,7 +61,7 @@ export function AppRoutes() {
             <Route path={ROUTES.LOGIN} element={<LoginPage />} />
             <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
             <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
-            <Route path={ROUTES.RESET_PASSWORD} element={<ResetPasswordPage />} />
+            <Route path={ROUTES.RESET_PASSWORD} element={<ForgotPasswordPage />} />
           </Route>
         </Route>
 
@@ -83,17 +81,13 @@ export function AppRoutes() {
             <Route path={ROUTES.REPORTS} element={<ReportsPage />} />
             <Route path={ROUTES.SAVED_CASES} element={<SavedCasesPage />} />
             <Route path={ROUTES.FAVORITES} element={<FavoritesPage />} />
-            <Route path={ROUTES.NOTIFICATIONS} element={<NotificationsPage />} />
             <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
             <Route path={ROUTES.SETTINGS} element={<SettingsPage />} />
             <Route path={ROUTES.CHANGE_PASSWORD} element={<ChangePasswordPage />} />
             <Route path={ROUTES.AI_CHAT} element={<AIChatPage />} />
             <Route path={`${ROUTES.PREDICTION_CHAT}/:predictionId`} element={<PredictionChatPage />} />
 
-            {/* Comparison and Benchmark are demo-only pages (see
-                DemoDataBanner within them) but open to any authenticated
-                user — the backend has no restricted role to gate them
-                behind. */}
+            {/* Open to any signed-in user */}
             <Route path={ROUTES.COMPARISON} element={<ComparisonPage />} />
             <Route path={ROUTES.BENCHMARK} element={<BenchmarkPage />} />
 
