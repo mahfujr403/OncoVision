@@ -7,6 +7,7 @@ itself; it only consumes an instance already provided by the
 """
 
 import asyncio
+import threading
 import time
 from typing import Any
 
@@ -19,6 +20,10 @@ from app.ml.prediction.prediction_result import IndividualPrediction
 from app.ml.schemas import ModelManifestEntry
 
 logger = get_logger(__name__)
+
+# One lock per model ID. All requests share one loaded instance of each model,
+# and an interpreter holds the input and output of only one request at a time.
+_MODEL_LOCKS: dict[str, threading.Lock] = {}
 
 
 class ModelPredictor:
@@ -38,10 +43,8 @@ class ModelPredictor:
         Raises:
             PredictionExecutionError: If TensorFlow inference fails for any reason.
         """
-        started_at = time.perf_counter()
-
         try:
-            output = await asyncio.to_thread(
+            output, inference_time_ms = await asyncio.to_thread(
                 self._run_inference, entry, model, input_tensor
             )
         except Exception as exc:
@@ -49,8 +52,6 @@ class ModelPredictor:
             raise PredictionExecutionError(
                 f"Model '{entry.id}' failed during inference."
             ) from exc
-
-        inference_time_ms = round((time.perf_counter() - started_at) * 1000, 2)
 
         confidence = self._confidence_calculator.compute(
             probabilities=output,
@@ -71,16 +72,21 @@ class ModelPredictor:
     @staticmethod
     def _run_inference(
         entry: ModelManifestEntry, model: Any, input_tensor: np.ndarray
-    ) -> np.ndarray:
-        """Synchronously run the blocking forward pass, dispatching on `entry.format`.
+    ) -> tuple[np.ndarray, float]:
+        """Run the blocking forward pass and return its output and time in ms.
 
-        Executed inside `asyncio.to_thread` so a slow model never blocks
-        the event loop or other concurrent predictions.
+        Executed inside `asyncio.to_thread` so a slow model never blocks the
+        event loop. The lock is held in the thread, not in the event loop, so
+        it stays held if the request is cancelled while the model still runs.
+        The time does not include waiting for the lock.
         """
-        if entry.format == "tflite":
-            return ModelPredictor._run_tflite_inference(model, input_tensor)
-        predictions = model.predict(input_tensor, verbose=0)
-        return np.asarray(predictions[0])
+        with _MODEL_LOCKS.setdefault(entry.id, threading.Lock()):
+            started_at = time.perf_counter()
+            if entry.format == "tflite":
+                output = ModelPredictor._run_tflite_inference(model, input_tensor)
+            else:
+                output = np.asarray(model.predict(input_tensor, verbose=0)[0])
+            return output, round((time.perf_counter() - started_at) * 1000, 2)
 
     @staticmethod
     def _run_tflite_inference(interpreter: Any, input_tensor: np.ndarray) -> np.ndarray:
