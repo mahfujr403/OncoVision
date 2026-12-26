@@ -55,9 +55,8 @@ class HuggingFaceDownloader:
             ChecksumVerificationError: If `file_path` does not exist.
         """
         if not file_path.is_file():
-            raise ChecksumVerificationError(
-                f"Cannot verify checksum: file '{file_path}' does not exist."
-            )
+            logger.error("Cannot verify checksum: file '%s' does not exist.", file_path)
+            raise ChecksumVerificationError("The model file to verify does not exist.")
 
         digest = hashlib.sha256()
         with file_path.open("rb") as model_file:
@@ -83,8 +82,6 @@ class HuggingFaceDownloader:
                 entry.repository,
                 exc_info=True,
             )
-            raise ModelDownloadError(
-                f"Failed to download model '{entry.id}' from '{entry.repository}': {exc}"
-            ) from exc
+            raise ModelDownloadError(f"Failed to download model '{entry.id}'.") from exc
 
         return Path(downloaded_path)

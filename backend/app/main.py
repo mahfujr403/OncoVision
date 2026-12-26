@@ -113,7 +113,6 @@ async def root():
         data={
             "name": settings.APP_NAME,
             "version": settings.APP_VERSION,
-            "environment": settings.APP_ENV,
             "health_endpoint": f"{API_V1_PREFIX}/health",
         },
         message="Welcome to OncoVision AI Backend API.",

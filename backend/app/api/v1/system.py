@@ -14,7 +14,7 @@ from app.api.v1.predictions.examples import AUTHENTICATION_ERROR_EXAMPLE, INTERN
 from app.constants.app import TAG_SYSTEM
 from app.core.exceptions import ForbiddenError
 from app.core.settings import get_settings
-from app.dependencies.auth import require_admin, sees_demo_data_only
+from app.dependencies.auth import get_current_active_user, require_admin, sees_demo_data_only
 from app.dependencies.services import (
     get_ai_runtime_manager,
     get_model_metadata_service,
@@ -74,12 +74,20 @@ def _sanitize_gemini_error(err_str: str, api_key: str | None = None) -> str:
 @router.get(
     "/system",
     summary="System Information",
-    description="Returns application metadata and runtime system information.",
+    description=(
+        "Returns application metadata and runtime system information. "
+        "Requires administrator privileges."
+    ),
 )
 async def get_system_info(
+    admin: Annotated[User, Depends(require_admin)],
     system_service: SystemService = Depends(get_system_service),
 ):
     """Return application, runtime, and storage information."""
+    if sees_demo_data_only(admin):
+        # The answer names folders on the server, and this sign-in is public.
+        raise ForbiddenError(message="The shared demo account cannot see server details.")
+
     system_info = system_service.get_system_info()
     return success_response(
         data=system_info.model_dump(),
@@ -90,6 +98,7 @@ async def get_system_info(
 @router.get(
     "/system/models",
     summary="Registered AI Models",
+    dependencies=[Depends(get_current_active_user)],
     description=(
         "Returns the registered model manifest, including enabled models, "
         "the manifest version, and local cache availability. Does not load "
@@ -110,6 +119,7 @@ async def get_registered_models(
 @router.get(
     "/system/runtime",
     summary="AI Runtime Health",
+    dependencies=[Depends(require_admin)],
     description=(
         "Returns AI Runtime Manager health: startup timing, loaded/failed/"
         "pending model counts, and current memory status. Never loads a "
@@ -130,6 +140,7 @@ async def get_runtime_health(
 @router.get(
     "/system/models/status",
     summary="Model Runtime Status",
+    dependencies=[Depends(require_admin)],
     description=(
         "Returns the current runtime lifecycle status of every registered "
         "model (registered, downloading, downloaded, loading, ready, "

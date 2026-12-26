@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import RequestRefusedError
 from app.core.settings import get_settings
 from app.llm.client import get_gemini_client
 from app.llm.prompts import SUMMARY_SYSTEM_PROMPT, SUMMARY_USER_PROMPT_TEMPLATE
@@ -49,7 +50,7 @@ class LLMSummaryService:
             ``language``, and a ``disclaimer`` string.
 
         Raises:
-            ValueError: If the prediction does not exist or the user
+            RequestRefusedError: If the prediction does not exist or the user
                 does not own it.
         """
         stmt = select(PredictionHistoryRecord).where(
@@ -63,7 +64,7 @@ class LLMSummaryService:
         prediction = result.scalar_one_or_none()
 
         if prediction is None:
-            raise ValueError("Prediction not found or you do not have access to it.")
+            raise RequestRefusedError("Prediction not found or you do not have access to it.")
 
         # Return cached summary if available
         if getattr(prediction, "ai_summary", None):

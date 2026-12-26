@@ -38,6 +38,13 @@ class OncoVisionError(Exception):
         super().__init__(message)
 
 
+class RequestRefusedError(ValueError):
+    """Raised when a chat or summary request cannot be served, with text written for the user.
+
+    Routers may show this text. The text of any other exception stays in the log.
+    """
+
+
 class DuplicateEmailError(OncoVisionError):
     """Raised when attempting to register an email that already exists."""
 

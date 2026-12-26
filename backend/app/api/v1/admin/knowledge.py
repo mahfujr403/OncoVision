@@ -39,6 +39,7 @@ import asyncio
 import logging
 import re
 import time
+from dataclasses import replace
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -294,7 +295,7 @@ async def trigger_knowledge_ingestion(
             embedding_api_calls=stats.embedding_api_calls,
             duration_seconds=round(duration, 3),
             errors=sanitized_errors,
-            summary=stats.summary(),
+            summary=replace(stats, errors=sanitized_errors).summary(),
         )
 
         if sanitized_errors:

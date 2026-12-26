@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.exceptions import RequestRefusedError
 from app.database.session import get_db
 from app.dependencies.auth import get_current_active_user
 from app.main import app
@@ -109,7 +110,7 @@ class TestPredictionChat:
     @patch("app.api.v1.chat.ChatService.prediction_chat", new_callable=AsyncMock)
     def test_prediction_chat_rate_limit_or_not_found(self, mock_pred_chat, client: TestClient) -> None:
         pred_id = uuid.uuid4()
-        mock_pred_chat.side_effect = ValueError("Prediction not found or access denied")
+        mock_pred_chat.side_effect = RequestRefusedError("Prediction not found or access denied")
 
         resp = client.post(
             f"/api/v1/chat/prediction/{pred_id}",

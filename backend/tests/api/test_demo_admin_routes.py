@@ -47,6 +47,9 @@ REVIEWED_ADMIN_ENDPOINTS = {
     ("GET", f"{ADMIN}/system"): "no personal data",
     ("GET", "/api/v1/monitoring"): "no personal data",
     ("POST", f"{ADMIN}/knowledge/ingest"): "dry run only",
+    ("GET", "/api/v1/system"): "refused",
+    ("GET", "/api/v1/system/runtime"): "no personal data",
+    ("GET", "/api/v1/system/models/status"): "no personal data",
     ("GET", "/api/v1/system/test-llm"): "refused",
 }
 
@@ -171,6 +174,9 @@ class TestDemoAdmin:
         )
 
         assert response.status_code == 403
+
+    def test_folders_on_the_server_are_refused(self, sign_in) -> None:
+        assert sign_in("demo_admin").get("/api/v1/system").status_code == 403
 
     def test_live_gemini_test_is_refused(self, sign_in) -> None:
         assert sign_in("demo_admin").get("/api/v1/system/test-llm").status_code == 403
