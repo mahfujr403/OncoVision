@@ -221,7 +221,7 @@ export default function AIChatPage() {
         currentStatus={currentStatus}
         onStop={handleStop}
         title="Medical Knowledge & Evidence Assistant"
-        subtitle="Explore peer-reviewed pathology concepts, tissue classifications, and ensemble methodology"
+        subtitle="Ask about pathology, tissue classes and how the models are combined"
         language={language}
         onLanguageChange={setLanguage}
         suggestions={PATHOLOGY_SUGGESTIONS}

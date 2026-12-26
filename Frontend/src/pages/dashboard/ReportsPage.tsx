@@ -102,7 +102,7 @@ export default function ReportsPage() {
         <ShieldAlert className="h-4 w-4 shrink-0 text-accent mt-0.5" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-text-primary">
-            Investigational Clinical Decision Support
+            Research Use Only
           </p>
           <p className="text-text-muted mt-0.5 leading-relaxed">
             Report analytics and model consensus distributions represent statistical computational evidence. These metrics do not represent clinical diagnostic accuracy or patient health outcomes and are provided exclusively for investigational pathology review.
