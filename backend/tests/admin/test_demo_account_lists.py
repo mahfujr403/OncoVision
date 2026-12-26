@@ -1,7 +1,7 @@
 """The demo limits only work if every published sign-in is on one list.
 
 A sign-in counts as published when its password can be read by anyone: on
-the website's login card, or in the seed script of this public repository.
+the website's login card, or in the public Git history of the seed script.
 """
 
 import re
