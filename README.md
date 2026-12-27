@@ -94,11 +94,11 @@ OncoVision AI lets you upload a histopathology image and get a prediction across
 
 ## My role and the related paper
 
-I built the backend, frontend, tests and deployment. The related model research was done with co-authors:
+I trained the classification models for this paper, as its first author together with my co-authors:
 
 > *Polyarchitectural Deep Ensemble with Multimodal Feature Fusion for Histopathological Stratification of Colon and Lung Cancer*, IEEE ICCIT 2025. [doi:10.1109/ICCIT68739.2025.11491066](https://doi.org/10.1109/ICCIT68739.2025.11491066)
 
-The paper does not evaluate this web application, so no accuracy figure is given here.
+Later I built this web application around the models as a personal project: backend, frontend, tests and deployment. It is not part of the paper, and the paper does not evaluate it, so no accuracy figure is given here.
 
 ## Architecture
 
