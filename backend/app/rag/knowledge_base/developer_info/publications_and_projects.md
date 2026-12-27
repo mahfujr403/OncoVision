@@ -67,13 +67,14 @@ He is an author of 10 peer-reviewed conference papers, two of them as first auth
 
 ### OncoVision AI
 - **What it is:** a research prototype that classifies lung and colon histopathology images. It is not clinically validated.
-- **Role:** designer and developer
+- **Role:** trained the models for the related paper, then designed and developed the application as a personal project
 - **Built with:** FastAPI, PostgreSQL, pgvector, TensorFlow Lite, Google Gemini, React, TypeScript, Docker
 - **Repository:** https://github.com/mahfujr403/OncoVision
 - **Demo:** https://oncovision-live.netlify.app/
 
 ### Fish Disease Classification
 - **What it is:** a web application that sorts fish photos into seven classes. It is a separate project with its own models and paper.
+- **Role:** trained the models for the related paper as its second author, then built the application as a personal project
 - **Built with:** Flask, TensorFlow Lite, PostgreSQL
 - **Repository:** https://github.com/mahfujr403/Aquatic-Epidemiology---Fish-Disease-Classification
 - **Demo:** https://fish-disease.onrender.com/

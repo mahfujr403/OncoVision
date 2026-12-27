@@ -17,10 +17,10 @@
 - **Not shared here:** phone number, home address and private account details
 
 ## Work on OncoVision AI
-He designed and developed the whole application: the image classification service with TensorFlow Lite models, the FastAPI backend, the assistant with pgvector and Google Gemini, and the React website.
+He trained the classification models for the IEEE ICCIT 2025 paper on lung and colon tissue images, as its first author. Later he designed and developed the whole application around them as a personal project: the image classification service with TensorFlow Lite models, the FastAPI backend, the assistant with pgvector and Google Gemini, and the React website.
 
 ## Research
-He is an author of 10 peer-reviewed conference papers published by IEEE and Springer, two of them as first author. The topics are medical images, handwriting and face recognition, fish diseases, food prices and climate data.
+He is an author of 10 peer-reviewed conference papers published by IEEE and Springer, two of them as first author. In the image classification papers he trained models. The topics are medical images, handwriting and face recognition, fish diseases, food prices and climate data.
 
 ## Technical skills
 - **Languages:** Python, SQL, TypeScript, JavaScript, C++

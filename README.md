@@ -25,6 +25,8 @@
 
 A research prototype that sorts lung and colon histopathology images into five tissue classes, with an assistant that answers questions about the result. The frontend uses React 19 and TypeScript. The backend uses FastAPI, PostgreSQL with `pgvector`, TensorFlow Lite and Google Gemini.
 
+**My role:** I trained the classification models for our IEEE ICCIT 2025 paper, as its first author. Later I built this application around them as a personal project. [Details](#my-role-and-the-related-paper)
+
 > **Not clinically validated, and not a diagnostic device.** It runs as a
 > **free-tier live demo** (see below).
 
