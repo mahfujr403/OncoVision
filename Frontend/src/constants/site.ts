@@ -6,7 +6,7 @@ export const DEVELOPER = {
   linkedin: 'https://www.linkedin.com/in/mahfujr403/',
   github: 'https://github.com/mahfujr403',
   email: 'mahfujr403@gmail.com',
-  portfolio: 'http://md-mahfujur-rahman.vercel.app/',
+  portfolio: 'https://md-mahfujur-rahman.vercel.app/',
 } as const;
 
 export const PROJECT_REPO_URL = 'https://github.com/mahfujr403/OncoVision' as const;
